@@ -1,0 +1,85 @@
+{
+  "name": "quan-ly-quan-so-don-vi",
+  "version": "3.0.0",
+  "description": "Hệ thống Quản lý Quân số Đơn vị — QĐNDVN (PC Windows, macOS, Android APK)",
+  "author": "Trần Hữu Doanh Hào",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win --x64 --publish never",
+    "build:mac": "electron-builder --mac --publish never",
+    "cap:sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/filesystem": "^6.0.1",
+    "@capacitor/share": "^6.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2",
+    "electron": "^31.7.7",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "vn.qdnd.quanlyquanso",
+    "productName": "QuanLyQuanSo",
+    "directories": {
+      "output": "dist_desktop",
+      "buildResources": "assets"
+    },
+    "files": [
+      "electron/**/*",
+      "web/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Quản Lý Quân Số Đơn Vị",
+      "artifactName": "QuanLyQuanSo_Setup_Win64.exe"
+    },
+    "portable": {
+      "artifactName": "QuanLyQuanSo_Portable_Win64.exe"
+    },
+    "mac": {
+      "icon": "assets/icon.png",
+      "category": "public.app-category.productivity",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "artifactName": "QuanLyQuanSo_Mac.${ext}"
+    }
+  }
+}

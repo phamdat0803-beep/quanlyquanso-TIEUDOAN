@@ -1,0 +1,6 @@
+node_modules/
+dist_desktop/
+dist_android/
+android/
+.DS_Store
+*.log

@@ -1,0 +1,9 @@
+{
+  "appId": "vn.qdnd.quanlyquanso",
+  "appName": "Quản Lý Quân Số",
+  "webDir": "web",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true
+  }
+}

@@ -1,0 +1,2923 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>QUẢN LÝ QUÂN SỐ ĐƠN VỊ — QĐNDVN</title>
+  <style>
+    :root {
+      --army-dark: #16331d;
+      --army-mid: #1f4729;
+      --army-light: #2b5a34;
+      --army-bg: #eff2ea;
+      --army-surface: #e3e8dc;
+      --army-border: #c5d0bc;
+      --gold-bright: #f5cf47;
+      --gold-mid: #e6b800;
+      --gold-brass: #c8961e;
+      --flag-red: #b91c1c;
+      --flag-red-dark: #991b1b;
+      --emerald-700: #047857;
+      --emerald-800: #065f46;
+      --text-main: #1a241b;
+      --text-muted: #556156;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--army-bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text-main);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button, input, select, textarea { font-family: inherit; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* ==================== HEADER ==================== */
+    .command-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+      background-color: var(--army-dark);
+      background-image:
+        linear-gradient(135deg, rgba(22, 51, 29, 0.96) 0%, rgba(31, 71, 41, 0.92) 55%, rgba(22, 51, 29, 0.98) 100%),
+        linear-gradient(rgba(230, 184, 0, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(230, 184, 0, 0.06) 1px, transparent 1px);
+      background-size: 100% 100%, 24px 24px, 24px 24px;
+    }
+
+    .ceremonial-stripe-top {
+      height: 4px;
+      background: linear-gradient(90deg, #991b1b 0%, #b91c1c 30%, #e6b800 50%, #b91c1c 70%, #991b1b 100%);
+    }
+    .ceremonial-stripe-bottom {
+      height: 3px;
+      background: linear-gradient(90deg, #c8961e 0%, #f5cf47 50%, #c8961e 100%);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+
+    .header-inner {
+      padding-top: 10px;
+      padding-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-wrap { position: relative; flex-shrink: 0; }
+    .logo-btn {
+      width: 58px;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 5px;
+      background: rgba(15, 36, 20, 0.72);
+      border: 1px solid rgba(230, 184, 0, 0.72);
+      padding: 4px;
+      transition: border-color 0.2s;
+    }
+    .logo-btn:hover { border-color: var(--gold-bright); }
+    .logo-cam {
+      position: absolute;
+      bottom: -4px;
+      right: -4px;
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      background: var(--army-dark);
+      border: 1px solid var(--gold-mid);
+      color: var(--gold-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      pointer-events: none;
+    }
+
+    .brand-text { min-width: 0; flex: 1; }
+    .brand-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      color: var(--gold-bright);
+      text-transform: uppercase;
+      line-height: 1.2;
+    }
+    .platform-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: rgba(185, 28, 28, 0.92);
+      color: var(--gold-bright);
+      border: 1px solid rgba(230, 184, 0, 0.7);
+    }
+
+    .unit-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .unit-label { font-size: 13px; font-weight: 600; color: #e5e7eb; }
+    .unit-input {
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+      background: transparent;
+      border: none;
+      border-bottom: 1px dashed rgba(245, 207, 71, 0.7);
+      padding: 1px 4px;
+      width: 190px;
+      outline: none;
+    }
+    .unit-input:focus { border-bottom-color: var(--gold-bright); }
+
+    .author-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #fdf2c4;
+    }
+    .author-row strong { color: var(--gold-bright); }
+
+    .header-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .date-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 36, 20, 0.82);
+      border: 1px solid rgba(230, 184, 0, 0.55);
+      border-radius: 5px;
+      padding: 6px 10px;
+      align-self: flex-start;
+    }
+    .date-box span {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--gold-bright);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .date-box input {
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 700;
+      outline: none;
+      cursor: pointer;
+      color-scheme: dark;
+    }
+
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: rgba(15, 36, 20, 0.72);
+      padding: 4px;
+      border-radius: 5px;
+      border: 1px solid var(--army-light);
+    }
+    .tab-btn {
+      padding: 8px 10px;
+      border-radius: 4px;
+      border: none;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: transparent;
+      color: #e5e7eb;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { background: rgba(43, 90, 52, 0.75); color: var(--gold-bright); }
+    .tab-btn.active {
+      background: var(--gold-mid);
+      color: var(--army-dark);
+      font-weight: 800;
+      border-bottom: 2px solid var(--flag-red);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+
+    @media (min-width: 640px) {
+      .brand-title { font-size: 20px; }
+      .logo-btn { width: 64px; height: 74px; }
+      .header-controls { flex-direction: row; align-items: center; }
+      .nav-tabs { display: flex; }
+      .tab-btn { padding: 8px 14px; font-size: 13px; }
+    }
+    @media (min-width: 1024px) {
+      .header-inner { flex-direction: row; align-items: center; justify-content: space-between; }
+    }
+
+    /* ==================== MAIN & CARDS ==================== */
+    main { flex: 1; padding: 16px 0 28px; }
+    .section-stack { display: flex; flex-direction: column; gap: 16px; }
+
+    .tac-card {
+      background: #fff;
+      border: 1px solid var(--army-border);
+      border-radius: 6px;
+      box-shadow: 0 1px 3px rgba(22, 51, 29, 0.08);
+      overflow: hidden;
+    }
+    .tac-card-pad { padding: 14px 16px; }
+
+    .card-header {
+      padding: 10px 16px;
+      background: var(--army-mid);
+      color: #fff;
+      border-bottom: 2px solid var(--gold-mid);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .card-header h2, .card-header h3 {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--gold-bright);
+    }
+    .card-header p { margin: 2px 0 0; font-size: 11.5px; color: #e5e7eb; }
+
+    /* ==================== KPI GRID ==================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (min-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    }
+    .kpi-card {
+      background: #fff;
+      border: 1px solid var(--army-border);
+      border-left-width: 4px;
+      border-radius: 6px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 1px 3px rgba(22, 51, 29, 0.06);
+    }
+    .kpi-total { border-left-color: var(--army-dark); }
+    .kpi-present { border-left-color: var(--emerald-700); }
+    .kpi-absent { border-left-color: var(--flag-red); }
+    .kpi-rate { border-left-color: var(--gold-brass); }
+    .kpi-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+    .kpi-val { font-size: 28px; font-weight: 900; line-height: 1.15; margin-top: 2px; }
+    .kpi-icon {
+      width: 36px; height: 36px; border-radius: 4px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 16px; border: 1px solid;
+    }
+
+    /* ==================== BUTTONS & INPUTS ==================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      font-size: 12.5px;
+      font-weight: 700;
+      transition: all 0.15s;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-sm { padding: 5px 9px; font-size: 12px; }
+    .btn-primary { background: var(--army-mid); color: #fff; border-color: var(--army-dark); }
+    .btn-primary:hover { background: var(--army-dark); }
+    .btn-gold { background: var(--gold-mid); color: var(--army-dark); border-color: var(--gold-brass); font-weight: 800; }
+    .btn-gold:hover { background: var(--gold-bright); }
+    .btn-red { background: var(--flag-red); color: #fff; border-color: var(--flag-red-dark); }
+    .btn-red:hover { background: var(--flag-red-dark); }
+    .btn-word { background: #1d4ed8; color: #fff; border-color: #1e40af; }
+    .btn-word:hover { background: #1e40af; }
+    .btn-amber { background: #fffbeb; color: #78350f; border-color: rgba(200, 150, 30, 0.7); }
+    .btn-amber:hover { background: #fef3c7; }
+    .btn-soft { background: var(--army-bg); color: var(--army-dark); border-color: var(--army-border); }
+    .btn-soft:hover { background: var(--army-surface); }
+    .btn-danger-soft { background: #fef2f2; color: var(--flag-red); border-color: #fecaca; }
+    .btn-danger-soft:hover { background: #fee2e2; }
+    .btn-dark-soft { background: var(--army-light); color: #fff; border-color: rgba(230, 184, 0, 0.45); }
+    .btn-dark-soft:hover { background: var(--army-dark); }
+
+    .form-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #4b5563;
+      margin-bottom: 4px;
+    }
+    .form-control {
+      width: 100%;
+      border-radius: 4px;
+      border: 1px solid var(--army-border);
+      background: #f9faf7;
+      padding: 7px 10px;
+      font-size: 13.5px;
+      color: var(--text-main);
+      outline: none;
+    }
+    .form-control:focus { border-color: var(--army-mid); background: #fff; }
+
+    .flex-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .flex-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    @media (min-width: 640px) { .filter-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .filter-grid { grid-template-columns: repeat(4, 1fr); } }
+
+    /* ==================== ATTENDANCE LIST ==================== */
+    .att-item {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--army-surface);
+      transition: background 0.12s;
+    }
+    .att-item:last-child { border-bottom: none; }
+    .att-item:hover { background: #f7f9f4; }
+    .att-item.is-absent { background: rgba(254, 242, 242, 0.55); }
+
+    .att-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    @media (min-width: 1024px) {
+      .att-row { flex-direction: row; align-items: center; justify-content: space-between; }
+    }
+
+    .att-person { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .att-status-icon {
+      width: 36px; height: 36px; border-radius: 4px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; font-weight: 900; border: 1px solid;
+    }
+    .att-status-icon.present { background: var(--army-bg); border-color: var(--army-mid); color: var(--army-mid); }
+    .att-status-icon.absent { background: #fef2f2; border-color: var(--flag-red); color: var(--flag-red); }
+
+    .att-name-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .rank-text { font-size: 14px; font-weight: 900; color: var(--flag-red); }
+    .name-text { font-size: 14.5px; font-weight: 700; color: #111827; }
+    .att-sub { font-size: 12px; color: #4b5563; margin-top: 2px; display: flex; align-items: center; gap: 6px; }
+
+    .status-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-left: 47px;
+    }
+    @media (min-width: 1024px) { .status-btn-group { padding-left: 0; } }
+
+    .st-btn {
+      padding: 6px 10px;
+      border-radius: 4px;
+      border: 1px solid var(--army-border);
+      background: #fff;
+      color: #374151;
+      font-size: 12px;
+      font-weight: 700;
+      transition: all 0.12s;
+      white-space: nowrap;
+    }
+    .st-btn:hover { background: var(--army-bg); }
+    .st-btn.selected-present { background: var(--army-mid); color: #fff; border-color: var(--army-dark); }
+    .st-btn.selected-absent { background: var(--flag-red); color: #fff; border-color: var(--flag-red-dark); }
+
+    /* Other Reason Specific Input */
+    .other-reason-box {
+      margin-top: 9px;
+      padding-left: 47px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    @media (min-width: 1024px) { .other-reason-box { padding-left: 47px; } }
+    .other-reason-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--flag-red);
+      white-space: nowrap;
+    }
+    .other-reason-input {
+      flex: 1;
+      min-width: 220px;
+      max-width: 420px;
+      border-radius: 4px;
+      border: 1px solid #f87171;
+      background: #fff5f5;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #111827;
+      outline: none;
+    }
+    .other-reason-input:focus { border-color: var(--flag-red); background: #fff; box-shadow: 0 0 0 2px rgba(185,28,28,0.12); }
+
+    /* Category Badges */
+    .cat-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: 3px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      border: 1px solid;
+    }
+    .cat-SQ { background: var(--flag-red); color: var(--gold-bright); border-color: var(--gold-mid); }
+    .cat-QNCN { background: var(--army-mid); color: var(--gold-bright); border-color: var(--gold-mid); }
+    .cat-HSQ { background: #3d5a35; color: #f7e7b4; border-color: var(--gold-brass); }
+    .cat-CS { background: #5a6658; color: #fff; border-color: #9ca3af; }
+
+    /* ==================== TABLES ==================== */
+    .table-scroll { overflow-x: auto; width: 100%; }
+
+    .mil-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 14px;
+      background: #fff;
+      color: #000;
+    }
+    .mil-table th, .mil-table td {
+      border: 1px solid #111827;
+      padding: 6px 5px;
+      text-align: center;
+      vertical-align: middle;
+    }
+    .mil-table th { font-weight: 700; background-color: #f3f6ee; }
+    .mil-table .col-unit { text-align: left; padding-left: 10px; min-width: 135px; }
+    .mil-table .col-note { min-width: 120px; padding: 2px 4px; }
+    .mil-table tr.total-row td { font-weight: 700; background-color: #fef9c3; }
+    .mil-table .note-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      text-align: center;
+      font-size: 12.5px;
+      padding: 3px 4px;
+      outline: none;
+      font-family: "Times New Roman", Times, serif;
+    }
+    .mil-table .note-input:focus { background: #fffbeb; }
+
+    .data-table { width: 100%; border-collapse: collapse; font-size: 13.5px; text-align: left; }
+    .data-table thead tr { background: var(--army-dark); color: var(--gold-bright); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .data-table th, .data-table td { padding: 9px 11px; border-bottom: 1px solid var(--army-surface); }
+    .data-table tbody tr:hover { background: rgba(239, 242, 234, 0.7); }
+
+    /* ==================== MANAGE GRID ==================== */
+    .two-col-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 1024px) { .two-col-grid { grid-template-columns: 1fr 1fr; } }
+
+    .unit-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 11px; border-radius: 4px;
+      background: var(--army-bg); border: 1px solid var(--army-border);
+      margin-bottom: 8px;
+    }
+    .unit-item:last-child { margin-bottom: 0; }
+    .unit-code-pill {
+      margin-left: 6px; padding: 1px 6px; border-radius: 3px;
+      background: #fff; border: 1px solid var(--army-border);
+      font-family: monospace; font-size: 12px; font-weight: 800; color: var(--army-mid);
+    }
+
+    .rule-box {
+      font-size: 12px; color: #374151; background: var(--army-bg);
+      padding: 10px 12px; border-radius: 4px; border: 1px solid var(--army-border);
+      margin: 0 0 12px; list-style: none; line-height: 1.6;
+    }
+    .rule-box code { background: #fff; padding: 1px 5px; border-radius: 3px; border: 1px solid var(--army-border); font-weight: 700; }
+
+    .kw-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 3px; font-size: 12px; font-weight: 700;
+      background: #3d5a35; color: #f7e7b4; border: 1px solid var(--gold-brass);
+    }
+    .kw-chip button { border: none; background: transparent; color: #f7e7b4; font-weight: 900; padding: 0 2px; }
+    .kw-chip button:hover { color: #fff; }
+
+    /* Report Textarea */
+    .report-opts {
+      display: flex; flex-wrap: wrap; gap: 12px 20px;
+      padding: 10px 12px; background: var(--army-bg);
+      border-radius: 4px; border: 1px solid var(--army-border);
+      font-size: 13px; margin-bottom: 12px;
+    }
+    .report-opts label { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; cursor: pointer; user-select: none; }
+    .report-textarea {
+      width: 100%; border-radius: 4px; border: 1px solid var(--army-border);
+      background: #fcfdf9; padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 14px; line-height: 1.65; color: #111827; outline: none;
+    }
+    .report-textarea:focus { border-color: var(--army-mid); }
+
+    /* ==================== MODALS & TOAST ==================== */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.62);
+      z-index: 50; display: flex; align-items: center; justify-content: center; padding: 12px;
+    }
+    .modal-box {
+      background: #fff; border-radius: 6px; width: 100%; max-width: 460px;
+      max-height: 92vh; display: flex; flex-direction: column;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.35);
+      border: 2px solid var(--army-mid); overflow: hidden;
+    }
+    .modal-box.modal-lg { max-width: 820px; }
+    .modal-box.modal-danger { border-color: var(--flag-red); max-width: 400px; }
+    .modal-head {
+      padding: 12px 16px; background: var(--army-mid); color: #fff;
+      border-bottom: 2px solid var(--gold-mid);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-box.modal-danger .modal-head { background: var(--flag-red); border-bottom-color: var(--flag-red-dark); }
+    .modal-head h3 { margin: 0; font-size: 14.5px; font-weight: 800; text-transform: uppercase; color: var(--gold-bright); }
+    .modal-box.modal-danger .modal-head h3 { color: #fff; }
+    .modal-close { background: transparent; border: none; color: #e5e7eb; font-size: 18px; font-weight: 800; }
+    .modal-body { padding: 16px; overflow-y: auto; flex: 1; }
+    .modal-foot {
+      padding: 11px 16px; border-top: 1px solid var(--army-border);
+      background: var(--army-bg); display: flex; justify-content: flex-end; gap: 8px;
+    }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 60;
+      transform: translateY(90px); opacity: 0; pointer-events: none;
+      transition: all 0.28s ease;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast-inner {
+      padding: 11px 16px; border-radius: 5px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.28);
+      font-size: 13.5px; font-weight: 700;
+      display: flex; align-items: center; gap: 8px;
+      background: var(--army-dark); color: var(--gold-bright); border: 1px solid var(--gold-mid);
+    }
+    .toast-inner.error { background: var(--flag-red); color: #fff; border-color: #fca5a5; }
+
+    /* Print Landscape A4 */
+    .print-header { display: none; text-align: center; margin-bottom: 14px; font-family: "Times New Roman", Times, serif; }
+    @media print {
+      @page { size: A4 landscape; margin: 12mm; }
+      body { background: #fff !important; }
+      .no-print { display: none !important; }
+      .print-only-area { box-shadow: none !important; border: none !important; }
+      .print-header { display: block !important; }
+      .mil-table { font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== COMMAND HEADER ==================== -->
+  <header class="command-header no-print">
+    <div class="ceremonial-stripe-top"></div>
+    <div class="container header-inner">
+      <div class="header-brand">
+        <div class="logo-wrap">
+          <button type="button" class="logo-btn" onclick="openLogoModal()" title="Nhấn để tải logo khác hoặc khôi phục Quân hiệu QĐNDVN">
+            <div id="headerLogoContainer" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;"></div>
+          </button>
+          <span class="logo-cam">📷</span>
+        </div>
+
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1 class="brand-title">QUẢN LÝ QUÂN SỐ ĐƠN VỊ</h1>
+            <span class="platform-badge">PC • Mac • Android</span>
+          </div>
+          <div class="unit-row">
+            <span class="unit-label">Đơn vị:</span>
+            <input id="mainUnitNameInput" type="text" class="unit-input" value="Tiểu đoàn 1"
+              onchange="updateMainUnitName(this.value)" placeholder="Nhập tên đơn vị..." />
+          </div>
+          <div class="author-row">
+            <span style="color:var(--gold-bright);">★</span>
+            <span>Tác giả: <strong>Trần Hữu Doanh Hào</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="date-box">
+          <span>📅 Ngày:</span>
+          <input id="attendanceDateInput" type="date" onchange="handleDateChange(this.value)" />
+        </div>
+        <nav class="nav-tabs">
+          <button id="tabBtn-attendance" type="button" class="tab-btn active" onclick="switchTab('attendance')">1. Điểm danh</button>
+          <button id="tabBtn-stats" type="button" class="tab-btn" onclick="switchTab('stats')">2. Thống kê &amp; BC</button>
+          <button id="tabBtn-manage" type="button" class="tab-btn" onclick="switchTab('manage')">3. Quân số</button>
+        </nav>
+      </div>
+    </div>
+    <div class="ceremonial-stripe-bottom"></div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="container">
+
+    <!-- ==================== TAB 1: ĐIỂM DANH NGÀY ==================== -->
+    <section id="tab-attendance" class="section-stack">
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-total">
+          <div>
+            <div class="kpi-label">Tổng quân số</div>
+            <div id="kpiTotal" class="kpi-val tabular-nums" style="color:var(--army-dark);">0</div>
+          </div>
+          <div class="kpi-icon" style="background:var(--army-bg);color:var(--army-dark);border-color:var(--army-border);">★</div>
+        </div>
+        <div class="kpi-card kpi-present">
+          <div>
+            <div class="kpi-label" style="color:var(--emerald-800);">Có mặt</div>
+            <div id="kpiPresent" class="kpi-val tabular-nums" style="color:var(--emerald-700);">0</div>
+          </div>
+          <div class="kpi-icon" style="background:#ecfdf5;color:var(--emerald-700);border-color:#a7f3d0;">✓</div>
+        </div>
+        <div class="kpi-card kpi-absent">
+          <div>
+            <div class="kpi-label" style="color:var(--flag-red);">Vắng mặt</div>
+            <div id="kpiAbsent" class="kpi-val tabular-nums" style="color:var(--flag-red);">0</div>
+          </div>
+          <div class="kpi-icon" style="background:#fef2f2;color:var(--flag-red);border-color:#fecaca;">✕</div>
+        </div>
+        <div class="kpi-card kpi-rate">
+          <div>
+            <div class="kpi-label" style="color:#92400e;">Tỷ lệ có mặt</div>
+            <div id="kpiRate" class="kpi-val tabular-nums" style="color:#92400e;">0%</div>
+          </div>
+          <div class="kpi-icon" style="background:#fffbeb;color:#b45309;border-color:#fde68a;font-size:13px;">%</div>
+        </div>
+      </div>
+
+      <div class="tac-card tac-card-pad">
+        <div class="flex-between" style="padding-bottom:10px;border-bottom:1px solid var(--army-surface);">
+          <div style="font-size:12px;font-weight:800;text-transform:uppercase;color:var(--army-dark);">
+            <span style="color:var(--gold-brass);">◆</span> Thao tác nhanh ngày <span id="attQuickDateLabel" style="color:var(--flag-red);"></span>
+          </div>
+          <div class="flex-row">
+            <button type="button" class="btn btn-amber" onclick="copyYesterdayAttendance()">⏮ Chép hôm trước</button>
+            <button type="button" class="btn btn-primary" onclick="markAllPresent()">✓ Đặt tất cả Có mặt</button>
+          </div>
+        </div>
+
+        <div class="filter-grid">
+          <div>
+            <label class="form-label">Đơn vị</label>
+            <select id="attFilterUnit" class="form-control" onchange="renderAttendanceList()">
+              <option value="ALL">Tất cả đơn vị</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Thành phần</label>
+            <select id="attFilterCategory" class="form-control" onchange="renderAttendanceList()">
+              <option value="ALL">Tất cả thành phần</option>
+              <option value="SQ">Sĩ quan (SQ)</option>
+              <option value="QNCN">Quân nhân chuyên nghiệp (QNCN)</option>
+              <option value="HSQ">Hạ sĩ quan (HSQ)</option>
+              <option value="CS">Chiến sĩ (CS)</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Trạng thái</label>
+            <select id="attFilterStatus" class="form-control" onchange="renderAttendanceList()">
+              <option value="ALL">Tất cả trạng thái</option>
+              <option value="PRESENT">Chỉ Có mặt</option>
+              <option value="ABSENT">Chỉ Vắng mặt</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Tìm kiếm</label>
+            <input id="attSearchInput" type="text" class="form-control" oninput="renderAttendanceList()" placeholder="Tên, cấp bậc, chức vụ..." />
+          </div>
+        </div>
+      </div>
+
+      <div class="tac-card">
+        <div class="card-header">
+          <h2 id="attListTitle">DANH SÁCH ĐIỂM DANH NGÀY --/--/---- (0 QUÂN NHÂN)</h2>
+          <span style="font-size:11px;color:#e5e7eb;">Chọn mục Khác để ghi lý do cụ thể — Tự động lưu</span>
+        </div>
+        <div id="attendanceListContainer"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: THỐNG KÊ & BÁO CÁO ==================== -->
+    <section id="tab-stats" class="section-stack hidden">
+      <div class="tac-card print-only-area">
+        <div class="card-header no-print">
+          <div>
+            <h2>BẢNG THỐNG KÊ QUÂN SỐ NGÀY <span id="statsDateLabel" style="color:#fff;"></span></h2>
+            <p>Đồng bộ tự động 100% từ danh sách điểm danh</p>
+          </div>
+          <div class="flex-row">
+            <button type="button" class="btn btn-word" onclick="exportStatsWord()">📘 Xuất Word (.DOCX)</button>
+            <button type="button" class="btn btn-gold" onclick="exportStatsCSV()">📥 Xuất Excel (.CSV)</button>
+            <button type="button" class="btn btn-red" onclick="window.print()">🖨️ In / Xuất PDF (A4 ngang)</button>
+          </div>
+        </div>
+
+        <div class="tac-card-pad">
+          <div class="print-header">
+            <div style="font-weight:700;font-size:18px;text-transform:uppercase;">BẢNG THỐNG KÊ QUÂN SỐ <span id="printUnitName"></span></div>
+            <div style="font-size:14px;font-style:italic;">Ngày <span id="printDateLabel"></span></div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="mil-table" id="statsTable">
+              <thead>
+                <tr>
+                  <th rowspan="2" style="width:36px;">TT</th>
+                  <th rowspan="2" class="col-unit" style="text-align:center;">Đơn vị</th>
+                  <th rowspan="2" style="width:58px;">Tổng QS</th>
+                  <th rowspan="2" style="width:46px;">CM</th>
+                  <th rowspan="2" style="width:46px;">VM</th>
+                  <th colspan="4">Thành phần có mặt</th>
+                  <th colspan="4">Thành phần vắng mặt</th>
+                  <th colspan="5">Lý do vắng</th>
+                  <th rowspan="2" class="col-note">Ghi chú</th>
+                </tr>
+                <tr>
+                  <th style="width:42px;">SQ</th>
+                  <th style="width:50px;">QNCN</th>
+                  <th style="width:44px;">HSQ</th>
+                  <th style="width:42px;">CS</th>
+                  <th style="width:42px;">SQ</th>
+                  <th style="width:50px;">QNCN</th>
+                  <th style="width:44px;">HSQ</th>
+                  <th style="width:42px;">CS</th>
+                  <th style="width:62px;">Phép, TT</th>
+                  <th style="width:48px;">Viện</th>
+                  <th style="width:68px;">Công tác xa</th>
+                  <th style="width:54px;">Học xa</th>
+                  <th style="width:48px;">Khác</th>
+                </tr>
+              </thead>
+              <tbody id="statsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Auto Report Text Generator -->
+      <div class="tac-card no-print">
+        <div class="card-header">
+          <div>
+            <h3>VĂN BẢN BÁO CÁO QUÂN SỐ TỰ ĐỘNG</h3>
+            <p>Tự động tổng hợp quân số &amp; lý do vắng (kèm lý do khác cụ thể) — Có thể sửa tay trước khi sao chép / xuất Word</p>
+          </div>
+          <div class="flex-row">
+            <button type="button" class="btn btn-dark-soft" onclick="generateReportText(true)">🔄 Tạo lại</button>
+            <button type="button" class="btn btn-word" onclick="exportReportWord()">📘 Xuất Word (.DOCX)</button>
+            <button type="button" class="btn btn-gold" onclick="copyReportText()">📋 Sao chép</button>
+          </div>
+        </div>
+
+        <div class="tac-card-pad">
+          <div class="report-opts">
+            <label>
+              <input id="optShortName" type="checkbox" checked onchange="generateReportText(true)" />
+              <span>Tên ngắn + chức vụ (vd: Dũng dp, Đạt tl)</span>
+            </label>
+            <label>
+              <input id="optGroupByReason" type="checkbox" onchange="generateReportText(true)" />
+              <span>Tách tên vắng theo từng lý do riêng</span>
+            </label>
+            <label>
+              <input id="optIncludeDate" type="checkbox" onchange="generateReportText(true)" />
+              <span>Kèm ngày báo cáo ở tiêu đề</span>
+            </label>
+          </div>
+          <textarea id="reportTextarea" rows="7" class="report-textarea"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: QUẢN LÝ QUÂN SỐ ==================== -->
+    <section id="tab-manage" class="section-stack hidden">
+      <div class="tac-card tac-card-pad flex-between">
+        <div>
+          <h2 style="margin:0;font-size:15.5px;font-weight:800;text-transform:uppercase;color:var(--army-dark);">QUẢN LÝ DANH SÁCH QUÂN NHÂN</h2>
+          <p style="margin:3px 0 0;font-size:12px;color:var(--text-muted);">Hỗ trợ nhập/xuất Word (.docx) &amp; Excel (.csv) theo đúng mẫu 6 cột: TT | Họ và tên | Cấp bậc | Chức vụ | Đơn vị | Ghi chú</p>
+        </div>
+        <div class="flex-row">
+          <button type="button" class="btn btn-primary" onclick="openPersonModal()">➕ Thêm 1 người</button>
+          <button type="button" class="btn btn-gold" onclick="openBulkModal()">📥 Nhập DS (Word / CSV)</button>
+          <button type="button" class="btn btn-word" onclick="exportRosterWord()">📘 Xuất DS Word</button>
+          <button type="button" class="btn btn-amber" onclick="exportRosterCSV()">📊 Xuất DS CSV</button>
+          <button type="button" class="btn btn-soft" onclick="exportBackupJSON()">💾 Sao lưu</button>
+          <label class="btn btn-soft" style="cursor:pointer;">
+            📂 Khôi phục
+            <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+          </label>
+          <button type="button" class="btn btn-danger-soft" onclick="clearAllPersonnel()">🗑️ Xóa DS</button>
+        </div>
+      </div>
+
+      <div class="two-col-grid">
+        <div class="tac-card">
+          <div class="card-header">
+            <h3>🏢 Đơn vị trực thuộc</h3>
+            <button type="button" class="btn btn-gold btn-sm" onclick="openUnitModal()">+ Thêm đơn vị</button>
+          </div>
+          <div id="unitsListContainer" class="tac-card-pad"></div>
+        </div>
+
+        <div class="tac-card">
+          <div class="card-header">
+            <h3>⚙️ Quy tắc phân loại &amp; Chức vụ HSQ</h3>
+          </div>
+          <div class="tac-card-pad">
+            <ul class="rule-box">
+              <li><strong style="color:var(--army-mid);">1. QNCN:</strong> Cấp bậc chứa <code>CN</code> (vd: 1/CN, 2/CN, 1//CN...)</li>
+              <li><strong style="color:var(--flag-red);">2. SQ:</strong> Cấp bậc <code>1/ 2/ 3/ 4/ 1// 2// 3// 4//</code> hoặc Thiếu úy → Đại tá</li>
+              <li><strong style="color:#92400e;">3. HSQ:</strong> Chức vụ chứa từ khóa HSQ bên dưới</li>
+              <li><strong>4. CS:</strong> Tất cả các trường hợp còn lại</li>
+            </ul>
+            <div id="hsqKeywordsList" class="flex-row" style="margin-bottom:10px;"></div>
+            <div style="display:flex;gap:8px;">
+              <input id="newHsqKeywordInput" type="text" class="form-control" placeholder="Thêm từ khóa chức vụ HSQ (vd: atBB, Khẩu đội trưởng)..." />
+              <button type="button" class="btn btn-primary" onclick="addHsqKeyword()">Thêm</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tac-card">
+        <div class="flex-between" style="padding:10px 14px;background:rgba(227,232,220,0.75);border-bottom:1px solid var(--army-border);">
+          <div class="flex-row" style="flex:1;">
+            <select id="mngFilterUnit" class="form-control" style="width:auto;min-width:150px;" onchange="renderPersonnelTable()">
+              <option value="ALL">Tất cả đơn vị</option>
+            </select>
+            <select id="mngFilterCategory" class="form-control" style="width:auto;min-width:130px;" onchange="renderPersonnelTable()">
+              <option value="ALL">Tất cả thành phần</option>
+              <option value="SQ">SQ</option>
+              <option value="QNCN">QNCN</option>
+              <option value="HSQ">HSQ</option>
+              <option value="CS">CS</option>
+            </select>
+            <input id="mngSearchInput" type="text" class="form-control" style="flex:1;min-width:160px;" oninput="renderPersonnelTable()" placeholder="Tìm tên, cấp bậc, chức vụ, ghi chú..." />
+          </div>
+          <span id="mngCountLabel" style="font-size:12px;font-weight:800;color:var(--army-dark);text-transform:uppercase;">0 quân nhân</span>
+        </div>
+
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:48px;text-align:center;">TT</th>
+                <th>Họ và tên</th>
+                <th>Cấp bậc</th>
+                <th>Chức vụ</th>
+                <th style="text-align:center;">Thành phần</th>
+                <th>Đơn vị</th>
+                <th>Ghi chú</th>
+                <th style="text-align:right;">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="personnelTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Modal 1: Add / Edit 1 Person -->
+  <div id="personModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="personModalTitle">Thêm quân nhân mới</h3>
+        <button type="button" class="modal-close" onclick="closeModal('personModal')">✕</button>
+      </div>
+      <form id="personForm" onsubmit="savePerson(event)">
+        <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+          <input type="hidden" id="personIdInput" />
+          <div>
+            <label class="form-label">Họ và tên *</label>
+            <input id="personNameInput" type="text" required class="form-control" placeholder="VD: Trần Văn Hải" />
+          </div>
+          <div class="form-grid-2">
+            <div>
+              <label class="form-label">Cấp bậc *</label>
+              <input id="personRankInput" type="text" list="rankSuggestions" required class="form-control"
+                placeholder="VD: 3/, 2/CN, H2..." oninput="updateLiveClassification()" />
+              <datalist id="rankSuggestions">
+                <option value="1/"><option value="2/"><option value="3/"><option value="4/">
+                <option value="1//"><option value="2//"><option value="3//"><option value="4//">
+                <option value="1/CN"><option value="2/CN"><option value="3/CN"><option value="4/CN">
+                <option value="1//CN"><option value="2//CN"><option value="3//CN">
+                <option value="H1"><option value="H2"><option value="H3">
+                <option value="B1"><option value="B2">
+              </datalist>
+            </div>
+            <div>
+              <label class="form-label">Chức vụ *</label>
+              <input id="personPosInput" type="text" list="posSuggestions" required class="form-control"
+                placeholder="VD: dp, tl, atTS, KĐT, CS..." oninput="updateLiveClassification()" />
+              <datalist id="posSuggestions">
+                <option value="dt"><option value="dp"><option value="ctv"><option value="tl">
+                <option value="ct"><option value="cp"><option value="bt">
+                <option value="Y tá"><option value="KĐT"><option value="atTT"><option value="atTS"><option value="atKT">
+                <option value="LX"><option value="NV"><option value="CS">
+              </datalist>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div>
+              <label class="form-label">Đơn vị *</label>
+              <select id="personUnitInput" required class="form-control"></select>
+            </div>
+            <div>
+              <label class="form-label">Ghi chú</label>
+              <input id="personNoteInput" type="text" class="form-control" placeholder="Ghi chú (nếu có)" />
+            </div>
+          </div>
+
+          <div style="padding:10px 12px;border-radius:4px;background:var(--army-bg);border:1px solid var(--army-border);display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-size:12px;font-weight:800;color:var(--army-dark);text-transform:uppercase;">Tự động phân loại:</span>
+            <span id="liveClassifyBadge"></span>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-soft" onclick="closeModal('personModal')">Hủy</button>
+          <button type="submit" class="btn btn-primary">Lưu thông tin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Bulk Import (Word .docx / CSV / Paste) -->
+  <div id="bulkModal" class="modal-backdrop hidden">
+    <div class="modal-box modal-lg">
+      <div class="modal-head">
+        <div>
+          <h3>📥 Nhập danh sách quân nhân hàng loạt (Word / CSV / Dán trực tiếp)</h3>
+          <div style="font-size:11px;color:#e5e7eb;margin-top:2px;">Hỗ trợ mẫu 6 cột: TT | HỌ VÀ TÊN | CẤP BẬC | CHỨC VỤ | ĐƠN VỊ | GHI CHÚ</div>
+        </div>
+        <button type="button" class="modal-close" onclick="closeModal('bulkModal')">✕</button>
+      </div>
+
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="flex-between" style="background:var(--army-bg);padding:10px 12px;border-radius:5px;border:1px solid var(--army-border);">
+          <div style="font-size:12px;color:#374151;">
+            <strong>Cấu trúc chuẩn:</strong>
+            <code style="background:#fff;padding:2px 6px;border-radius:3px;border:1px solid var(--army-border);font-weight:700;color:var(--army-dark);">TT | HỌ VÀ TÊN | CẤP BẬC | CHỨC VỤ | ĐƠN VỊ | GHI CHÚ</code>
+          </div>
+          <div class="flex-row">
+            <button type="button" class="btn btn-word btn-sm" onclick="downloadSampleWord()">⬇️ Tải mẫu Word (.DOCX)</button>
+            <button type="button" class="btn btn-amber btn-sm" onclick="downloadSampleCSV()">⬇️ Tải mẫu CSV</button>
+          </div>
+        </div>
+
+        <div class="flex-row">
+          <label class="btn btn-word" style="cursor:pointer;">
+            📘 Chọn file Word (.DOCX)
+            <input type="file" accept=".docx" onchange="handleBulkWordUpload(event)" class="hidden" />
+          </label>
+          <label class="btn btn-soft" style="cursor:pointer;">
+            📄 Chọn file CSV / TXT
+            <input type="file" accept=".csv,.txt" onchange="handleBulkCSVUpload(event)" class="hidden" />
+          </label>
+          <span style="font-size:11.5px;color:var(--text-muted);">Hoặc copy bảng từ Word/Excel rồi dán vào ô dưới</span>
+        </div>
+
+        <textarea id="bulkTextarea" rows="5" class="form-control" style="font-family:monospace;font-size:12.5px;"
+          oninput="parseBulkPreview()"
+          placeholder="Dán dữ liệu 6 cột (TT | Họ và tên | Cấp bậc | Chức vụ | Đơn vị | Ghi chú) hoặc 4 cột vào đây:&#10;1	Trần Văn Hải	H2	atTS	dBo	&#10;2	Hồ Đình Thắng	H2	atKT	dBo	&#10;3	Tô Văn Tốt	H2	atTS	C1	&#10;4	Cao Thành Danh	H2	atTS	C2	"></textarea>
+
+        <div>
+          <div class="flex-between" style="margin-bottom:6px;">
+            <span style="font-size:12px;font-weight:800;color:var(--army-dark);text-transform:uppercase;">
+              Xem trước phân loại (<span id="bulkPreviewCount">0</span> quân nhân hợp lệ)
+            </span>
+            <label style="font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+              <input id="optReplaceOnImport" type="checkbox" />
+              <span>Thay thế toàn bộ danh sách cũ</span>
+            </label>
+          </div>
+          <div style="border:1px solid var(--army-border);border-radius:4px;overflow:auto;max-height:220px;">
+            <table class="data-table" style="font-size:12px;">
+              <thead>
+                <tr>
+                  <th style="width:40px;text-align:center;">TT</th>
+                  <th>Họ và tên</th>
+                  <th>Cấp bậc</th>
+                  <th>Chức vụ</th>
+                  <th>Đơn vị</th>
+                  <th style="text-align:center;">Thành phần</th>
+                  <th>Ghi chú</th>
+                </tr>
+              </thead>
+              <tbody id="bulkPreviewBody">
+                <tr><td colspan="7" style="text-align:center;color:#9ca3af;padding:18px;">Chọn file Word (.docx) / CSV hoặc dán dữ liệu vào ô trên để xem trước...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" class="btn btn-soft" onclick="closeModal('bulkModal')">Hủy</button>
+        <button type="button" class="btn btn-primary" onclick="confirmBulkImport()">✓ Xác nhận nhập danh sách</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Add / Edit Unit -->
+  <div id="unitModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:380px;">
+      <div class="modal-head">
+        <h3 id="unitModalTitle">Thêm đơn vị mới</h3>
+        <button type="button" class="modal-close" onclick="closeModal('unitModal')">✕</button>
+      </div>
+      <form onsubmit="saveUnit(event)">
+        <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+          <input type="hidden" id="unitIdInput" />
+          <div>
+            <label class="form-label">Tên đơn vị *</label>
+            <input id="unitNameInput" type="text" required class="form-control" placeholder="VD: Đại đội 3" />
+          </div>
+          <div>
+            <label class="form-label">Mã viết tắt (dùng trong báo cáo &amp; nhập file) *</label>
+            <input id="unitCodeInput" type="text" required class="form-control" placeholder="VD: C3 hoặc dBo" />
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-soft" onclick="closeModal('unitModal')">Hủy</button>
+          <button type="submit" class="btn btn-primary">Lưu đơn vị</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 4: Custom Logo -->
+  <div id="logoModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:360px;">
+      <div class="modal-head">
+        <h3>Logo Quân hiệu Đơn vị</h3>
+        <button type="button" class="modal-close" onclick="closeModal('logoModal')">✕</button>
+      </div>
+      <div class="modal-body" style="text-align:center;display:flex;flex-direction:column;gap:14px;">
+        <div id="logoPreviewModal" style="width:96px;height:112px;margin:0 auto;display:flex;align-items:center;justify-content:center;background:var(--army-dark);border-radius:5px;padding:8px;border:1px solid var(--gold-mid);"></div>
+        <label class="btn btn-primary" style="width:100%;cursor:pointer;">
+          📷 Tải ảnh logo từ máy
+          <input type="file" accept="image/*" onchange="handleLogoUpload(event)" class="hidden" />
+        </label>
+        <button type="button" class="btn btn-soft" style="width:100%;" onclick="resetDefaultLogo()">🔄 Khôi phục Quân hiệu QĐNDVN mặc định</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 5: Confirm Dialog -->
+  <div id="confirmModal" class="modal-backdrop hidden">
+    <div class="modal-box modal-danger">
+      <div class="modal-head">
+        <h3 id="confirmTitle">Xác nhận thao tác</h3>
+        <button type="button" class="modal-close" onclick="closeModal('confirmModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" style="margin:0;font-size:14px;color:#374151;line-height:1.5;"></p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-soft" onclick="closeModal('confirmModal')">Hủy</button>
+        <button type="button" id="confirmOkBtn" class="btn btn-red">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast">
+    <div id="toastInner" class="toast-inner">
+      <span id="toastIcon">★</span>
+      <span id="toastText">Đã lưu thành công</span>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. DEFAULT QĐNDVN EMBLEM SVG
+    // =========================================================================
+    const DEFAULT_LOGO_SVG = `
+      <svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.4));">
+        <path d="M100 6 C125 28, 165 32, 192 24 L192 140 C192 188, 152 214, 100 234 C48 214, 8 188, 8 140 L8 24 C35 32, 75 28, 100 6 Z"
+              fill="#dc2626" stroke="#991b1b" stroke-width="2"/>
+        <path d="M100 18 C122 36, 158 40, 181 34 L181 138 C181 180, 146 203, 100 221 C54 203, 19 180, 19 138 L19 34 C42 40, 78 36, 100 18 Z"
+              fill="#dc2626" stroke="#facc15" stroke-width="5.5"/>
+        <polygon points="100,28 106,45 124,45 110,55 115,72 100,62 85,72 90,55 76,45 94,45"
+                 fill="#facc15" stroke="#eab308" stroke-width="1"/>
+        <text x="100" y="88" text-anchor="middle" fill="#fde047" font-family="Arial, sans-serif" font-weight="900" font-size="11.2" letter-spacing="0.2">
+          QUÂN ĐỘI NHÂN DÂN VIỆT NAM
+        </text>
+        <g transform="rotate(42 100 140)">
+          <path d="M95 95 L105 95 L103 155 L97 155 Z" fill="#fde047" stroke="#b45309" stroke-width="0.8"/>
+          <rect x="92" y="153" width="16" height="4" rx="1" fill="#facc15"/>
+          <rect x="96" y="157" width="8" height="24" rx="2" fill="#fde047" stroke="#b45309" stroke-width="0.8"/>
+        </g>
+        <g transform="rotate(-42 100 140)">
+          <rect x="98" y="92" width="4" height="58" fill="#fde047" stroke="#b45309" stroke-width="0.8"/>
+          <path d="M95 142 L105 142 L107 182 L94 182 Z" fill="#fde047" stroke="#b45309" stroke-width="0.8"/>
+          <rect x="96" y="132" width="8" height="14" rx="1" fill="#facc15"/>
+        </g>
+        <g fill="#facc15" stroke="#ca8a04" stroke-width="0.6">
+          <path d="M52 192 Q32 155 40 104" fill="none" stroke="#facc15" stroke-width="2.5"/>
+          <ellipse cx="36" cy="112" rx="4" ry="8" transform="rotate(-25 36 112)"/>
+          <ellipse cx="34" cy="126" rx="4" ry="8" transform="rotate(-30 34 126)"/>
+          <ellipse cx="35" cy="140" rx="4" ry="8" transform="rotate(-35 35 140)"/>
+          <ellipse cx="38" cy="154" rx="4" ry="8" transform="rotate(-40 38 154)"/>
+          <ellipse cx="43" cy="168" rx="4" ry="8" transform="rotate(-45 43 168)"/>
+          <ellipse cx="50" cy="180" rx="4" ry="8" transform="rotate(-50 50 180)"/>
+          <ellipse cx="46" cy="118" rx="3.5" ry="7" transform="rotate(20 46 118)"/>
+          <ellipse cx="44" cy="133" rx="3.5" ry="7" transform="rotate(15 44 133)"/>
+          <ellipse cx="46" cy="148" rx="3.5" ry="7" transform="rotate(10 46 148)"/>
+          <ellipse cx="50" cy="162" rx="3.5" ry="7" transform="rotate(5 50 162)"/>
+        </g>
+        <g fill="#facc15" stroke="#ca8a04" stroke-width="0.6">
+          <path d="M148 192 Q168 155 160 104" fill="none" stroke="#facc15" stroke-width="2.5"/>
+          <ellipse cx="164" cy="112" rx="4" ry="8" transform="rotate(25 164 112)"/>
+          <ellipse cx="166" cy="126" rx="4" ry="8" transform="rotate(30 166 126)"/>
+          <ellipse cx="165" cy="140" rx="4" ry="8" transform="rotate(35 165 140)"/>
+          <ellipse cx="162" cy="154" rx="4" ry="8" transform="rotate(40 162 154)"/>
+          <ellipse cx="157" cy="168" rx="4" ry="8" transform="rotate(45 157 168)"/>
+          <ellipse cx="150" cy="180" rx="4" ry="8" transform="rotate(50 150 180)"/>
+          <ellipse cx="154" cy="118" rx="3.5" ry="7" transform="rotate(-20 154 118)"/>
+          <ellipse cx="156" cy="133" rx="3.5" ry="7" transform="rotate(-15 156 133)"/>
+          <ellipse cx="154" cy="148" rx="3.5" ry="7" transform="rotate(-10 154 148)"/>
+          <ellipse cx="150" cy="162" rx="3.5" ry="7" transform="rotate(-5 150 162)"/>
+        </g>
+        <g transform="translate(100, 198)" fill="#facc15">
+          <path d="M-22 0 A22 22 0 0 1 22 0 L15 0 A15 15 0 0 0 -15 0 Z"/>
+          <path d="M-11 0 A11 11 0 0 1 11 0 L6 0 A6 6 0 0 0 -6 0 Z"/>
+          <rect x="-3" y="-27" width="6" height="6" rx="1"/>
+          <rect x="-3" y="-27" width="6" height="6" rx="1" transform="rotate(-35)"/>
+          <rect x="-3" y="-27" width="6" height="6" rx="1" transform="rotate(35)"/>
+          <rect x="-3" y="-27" width="6" height="6" rx="1" transform="rotate(-70)"/>
+          <rect x="-3" y="-27" width="6" height="6" rx="1" transform="rotate(70)"/>
+        </g>
+      </svg>
+    `;
+
+    // =========================================================================
+    // 2. CONSTANTS & STATE
+    // =========================================================================
+    const STORAGE_KEY = 'qlqs_qdndvn_v3';
+
+    const STATUS_OPTIONS = [
+      { id: 'PRESENT', label: '✓ Có mặt', shortLabel: 'Có mặt', isAbsent: false },
+      { id: 'PTT',     label: 'Phép, TT', shortLabel: 'PTT', isAbsent: true },
+      { id: 'VIEN',    label: 'Viện',     shortLabel: 'viện', isAbsent: true },
+      { id: 'CTX',     label: 'Công tác xa', shortLabel: 'CTX', isAbsent: true },
+      { id: 'HOCXA',   label: 'Học xa',   shortLabel: 'học xa', isAbsent: true },
+      { id: 'KHAC',    label: 'Khác',     shortLabel: 'khác', isAbsent: true }
+    ];
+
+    let appState = {
+      mainUnitName: 'Tiểu đoàn 1',
+      customLogo: null,
+      hsqKeywords: ['Y tá', 'KĐT', 'atTT', 'atTS', 'atKT'],
+      units: [],
+      personnel: [],
+      attendance: {},    // { 'YYYY-MM-DD': { personId: 'PRESENT' | 'PTT' | ... } }
+      otherReasons: {},  // { 'YYYY-MM-DD': { personId: 'lý do khác cụ thể' } }
+      notes: {}          // { 'YYYY-MM-DD': { unitId: 'ghi chú bảng thống kê' } }
+    };
+
+    let currentDate = getTodayISO();
+    let currentTab = 'attendance';
+    let parsedBulkData = [];
+
+    // =========================================================================
+    // 3. HELPERS & CROSS-PLATFORM DOWNLOAD
+    // =========================================================================
+    function getTodayISO() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function formatDateVN(isoDate) {
+      if (!isoDate) return '';
+      const [y, m, d] = isoDate.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function pad2(num) {
+      return (num > 0 && num < 10) ? '0' + num : String(num);
+    }
+
+    function pad2Always(num) {
+      return String(num).padStart(2, '0');
+    }
+
+    function generateId(prefix = 'id') {
+      return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).substr(2, 5);
+    }
+
+    function getLastWord(fullName) {
+      const parts = (fullName || '').trim().split(/\s+/);
+      return parts.length ? parts[parts.length - 1] : '';
+    }
+
+    function getAutoShortName(person) {
+      const shortN = getLastWord(person.name);
+      const pos = (person.position || '').trim();
+      if (pos && pos.toUpperCase() !== 'CS' && pos.toUpperCase() !== 'NV') {
+        return `${shortN} ${pos}`;
+      }
+      return shortN;
+    }
+
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeXML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    }
+
+    async function downloadFile(blob, filename) {
+      // Native Android / Capacitor support via Filesystem + Share plugins
+      if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
+        try {
+          const { Filesystem, Share } = window.Capacitor.Plugins || {};
+          if (Filesystem) {
+            const base64 = await new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onloadend = () => resolve(String(reader.result).split(',')[1]);
+              reader.onerror = reject;
+              reader.readAsDataURL(blob);
+            });
+            const saved = await Filesystem.writeFile({
+              path: filename,
+              data: base64,
+              directory: 'CACHE'
+            });
+            if (Share) {
+              await Share.share({
+                title: filename,
+                url: saved.uri,
+                dialogTitle: 'Lưu hoặc chia sẻ tệp'
+              });
+              return;
+            }
+          }
+        } catch (err) {
+          console.warn('Capacitor file export fallback:', err);
+        }
+      }
+
+      // Standard Browser / Electron (Windows .exe & macOS .dmg)
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    // =========================================================================
+    // 4. 100% OFFLINE PURE-JS OOXML (.DOCX) WRITER & READER
+    // =========================================================================
+    const CRC_TABLE = (() => {
+      const t = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        t[i] = c >>> 0;
+      }
+      return t;
+    })();
+
+    function crc32(bytes) {
+      let c = 0xFFFFFFFF;
+      for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+      return (c ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function buildZipStore(files) {
+      const enc = new TextEncoder();
+      const entries = [];
+      let offset = 0;
+
+      for (const f of files) {
+        const nameBytes = enc.encode(f.name);
+        const dataBytes = (f.data instanceof Uint8Array) ? f.data : enc.encode(f.data);
+        const crc = crc32(dataBytes);
+        const header = new Uint8Array(30 + nameBytes.length);
+        const dv = new DataView(header.buffer);
+        dv.setUint32(0, 0x04034b50, true);
+        dv.setUint16(4, 20, true);
+        dv.setUint16(6, 0x0800, true); // UTF-8 flag
+        dv.setUint16(8, 0, true);      // Store (no compression)
+        dv.setUint16(10, 0, true);
+        dv.setUint16(12, 0x21, true);
+        dv.setUint32(14, crc, true);
+        dv.setUint32(18, dataBytes.length, true);
+        dv.setUint32(22, dataBytes.length, true);
+        dv.setUint16(26, nameBytes.length, true);
+        dv.setUint16(28, 0, true);
+        header.set(nameBytes, 30);
+
+        entries.push({ nameBytes, dataBytes, crc, offset, header });
+        offset += header.length + dataBytes.length;
+      }
+
+      const centralParts = [];
+      let centralSize = 0;
+      for (const e of entries) {
+        const cd = new Uint8Array(46 + e.nameBytes.length);
+        const dv = new DataView(cd.buffer);
+        dv.setUint32(0, 0x02014b50, true);
+        dv.setUint16(4, 20, true);
+        dv.setUint16(6, 20, true);
+        dv.setUint16(8, 0x0800, true);
+        dv.setUint16(10, 0, true);
+        dv.setUint16(12, 0, true);
+        dv.setUint16(14, 0x21, true);
+        dv.setUint32(16, e.crc, true);
+        dv.setUint32(20, e.dataBytes.length, true);
+        dv.setUint32(24, e.dataBytes.length, true);
+        dv.setUint16(28, e.nameBytes.length, true);
+        dv.setUint16(30, 0, true);
+        dv.setUint16(32, 0, true);
+        dv.setUint16(34, 0, true);
+        dv.setUint16(36, 0, true);
+        dv.setUint32(38, 0, true);
+        dv.setUint32(42, e.offset, true);
+        cd.set(e.nameBytes, 46);
+        centralParts.push(cd);
+        centralSize += cd.length;
+      }
+
+      const eocd = new Uint8Array(22);
+      const edv = new DataView(eocd.buffer);
+      edv.setUint32(0, 0x06054b50, true);
+      edv.setUint16(4, 0, true);
+      edv.setUint16(6, 0, true);
+      edv.setUint16(8, entries.length, true);
+      edv.setUint16(10, entries.length, true);
+      edv.setUint32(12, centralSize, true);
+      edv.setUint32(16, offset, true);
+      edv.setUint16(20, 0, true);
+
+      const parts = [];
+      for (const e of entries) { parts.push(e.header, e.dataBytes); }
+      for (const cd of centralParts) { parts.push(cd); }
+      parts.push(eocd);
+
+      return new Blob(parts, { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+    }
+
+    function createDocxBlob(bodyInnerXml, { landscape = false, marginTwips = null } = {}) {
+      const pgSz = landscape
+        ? '<w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/>'
+        : '<w:pgSz w:w="11906" w:h="16838"/>';
+      const m = marginTwips || (landscape
+        ? { top: 850, right: 850, bottom: 850, left: 850 }
+        : { top: 1134, right: 850, bottom: 1134, left: 1417 });
+      const pgMar = `<w:pgMar w:top="${m.top}" w:right="${m.right}" w:bottom="${m.bottom}" w:left="${m.left}" w:header="708" w:footer="708" w:gutter="0"/>`;
+
+      const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+  <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+</Types>`;
+
+      const rootRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`;
+
+      const docRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+
+      const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:docDefaults>
+    <w:rPrDefault>
+      <w:rPr>
+        <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>
+        <w:sz w:val="26"/>
+        <w:szCs w:val="26"/>
+      </w:rPr>
+    </w:rPrDefault>
+    <w:pPrDefault>
+      <w:pPr><w:spacing w:after="60" w:line="260" w:lineRule="auto"/></w:pPr>
+    </w:pPrDefault>
+  </w:docDefaults>
+</w:styles>`;
+
+      const docXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    ${bodyInnerXml}
+    <w:sectPr>${pgSz}${pgMar}</w:sectPr>
+  </w:body>
+</w:document>`;
+
+      return buildZipStore([
+        { name: '[Content_Types].xml', data: contentTypes },
+        { name: '_rels/.rels', data: rootRels },
+        { name: 'word/_rels/document.xml.rels', data: docRels },
+        { name: 'word/styles.xml', data: stylesXml },
+        { name: 'word/document.xml', data: docXml }
+      ]);
+    }
+
+    function wPara(text, { bold = false, italic = false, sizePt = 13, align = 'left', spaceBefore = 0, spaceAfter = 60 } = {}) {
+      const sz = Math.round(sizePt * 2);
+      const rPr = `<w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>${bold ? '<w:b/>' : ''}${italic ? '<w:i/>' : ''}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr>`;
+      return `<w:p><w:pPr><w:jc w:val="${align}"/><w:spacing w:before="${spaceBefore}" w:after="${spaceAfter}"/></w:pPr><w:r>${rPr}<w:t xml:space="preserve">${escapeXML(text)}</w:t></w:r></w:p>`;
+    }
+
+    function wCell(text, { width = 0, bold = false, sizePt = 11, align = 'center', span = 1, vMerge = null, fill = null } = {}) {
+      let tcPr = '';
+      if (width > 0) tcPr += `<w:tcW w:w="${width}" w:type="dxa"/>`;
+      if (span > 1) tcPr += `<w:gridSpan w:val="${span}"/>`;
+      if (vMerge === 'restart') tcPr += `<w:vMerge w:val="restart"/>`;
+      else if (vMerge === 'continue') tcPr += `<w:vMerge/>`;
+      if (fill) tcPr += `<w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>`;
+      tcPr += `<w:vAlign w:val="center"/>`;
+      tcPr += `<w:tcMar><w:top w:w="70" w:type="dxa"/><w:bottom w:w="70" w:type="dxa"/><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tcMar>`;
+      const content = vMerge === 'continue'
+        ? '<w:p/>'
+        : wPara(text, { bold, sizePt, align, spaceBefore: 0, spaceAfter: 0 });
+      return `<w:tc><w:tcPr>${tcPr}</w:tcPr>${content}</w:tc>`;
+    }
+
+    function wTableWrap(rowsXml, tblWidthDxa) {
+      return `<w:tbl>
+        <w:tblPr>
+          <w:tblW w:w="${tblWidthDxa}" w:type="dxa"/>
+          <w:jc w:val="center"/>
+          <w:tblBorders>
+            <w:top w:val="single" w:sz="6" w:space="0" w:color="000000"/>
+            <w:left w:val="single" w:sz="6" w:space="0" w:color="000000"/>
+            <w:bottom w:val="single" w:sz="6" w:space="0" w:color="000000"/>
+            <w:right w:val="single" w:sz="6" w:space="0" w:color="000000"/>
+            <w:insideH w:val="single" w:sz="4" w:space="0" w:color="000000"/>
+            <w:insideV w:val="single" w:sz="4" w:space="0" w:color="000000"/>
+          </w:tblBorders>
+        </w:tblPr>
+        ${rowsXml}
+      </w:tbl>`;
+    }
+
+    // Pure-JS DOCX Reader (extracts table rows from word/document.xml)
+    async function extractRowsFromDocx(arrayBuffer) {
+      const bytes = new Uint8Array(arrayBuffer);
+      const dv = new DataView(arrayBuffer);
+
+      // Locate End of Central Directory (EOCD)
+      let eocdOffset = -1;
+      for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+        if (dv.getUint32(i, true) === 0x06054b50) { eocdOffset = i; break; }
+      }
+      if (eocdOffset === -1) throw new Error('File .docx không đúng định dạng ZIP.');
+
+      const cdCount = dv.getUint16(eocdOffset + 10, true);
+      let cdOffset = dv.getUint32(eocdOffset + 16, true);
+      const dec = new TextDecoder('utf-8');
+      let docXmlText = null;
+
+      for (let i = 0; i < cdCount; i++) {
+        if (dv.getUint32(cdOffset, true) !== 0x02014b50) break;
+        const compMethod = dv.getUint16(cdOffset + 10, true);
+        const compSize = dv.getUint32(cdOffset + 20, true);
+        const nameLen = dv.getUint16(cdOffset + 28, true);
+        const extraLen = dv.getUint16(cdOffset + 30, true);
+        const commentLen = dv.getUint16(cdOffset + 32, true);
+        const localOffset = dv.getUint32(cdOffset + 42, true);
+        const entryName = dec.decode(bytes.subarray(cdOffset + 46, cdOffset + 46 + nameLen));
+
+        if (entryName === 'word/document.xml') {
+          const lNameLen = dv.getUint16(localOffset + 26, true);
+          const lExtraLen = dv.getUint16(localOffset + 28, true);
+          const dataStart = localOffset + 30 + lNameLen + lExtraLen;
+          const compData = bytes.subarray(dataStart, dataStart + compSize);
+
+          if (compMethod === 0) {
+            docXmlText = dec.decode(compData);
+          } else if (compMethod === 8) {
+            if (typeof DecompressionStream === 'undefined') {
+              throw new Error('Trình duyệt không hỗ trợ giải nén deflate-raw.');
+            }
+            const ds = new DecompressionStream('deflate-raw');
+            const writer = ds.writable.getWriter();
+            writer.write(compData);
+            writer.close();
+            const outBuf = await new Response(ds.readable).arrayBuffer();
+            docXmlText = dec.decode(outBuf);
+          } else {
+            throw new Error('Phương thức nén ZIP không được hỗ trợ.');
+          }
+          break;
+        }
+        cdOffset += 46 + nameLen + extraLen + commentLen;
+      }
+
+      if (!docXmlText) throw new Error('Không tìm thấy word/document.xml trong file Word.');
+
+      const xmlDoc = new DOMParser().parseFromString(docXmlText, 'application/xml');
+      const rows = [];
+      const trNodes = xmlDoc.getElementsByTagName('w:tr');
+      for (let r = 0; r < trNodes.length; r++) {
+        const tcNodes = trNodes[r].getElementsByTagName('w:tc');
+        const cells = [];
+        for (let c = 0; c < tcNodes.length; c++) {
+          const pNodes = tcNodes[c].getElementsByTagName('w:p');
+          const pTexts = [];
+          for (let p = 0; p < pNodes.length; p++) {
+            const tNodes = pNodes[p].getElementsByTagName('w:t');
+            let line = '';
+            for (let t = 0; t < tNodes.length; t++) line += tNodes[t].textContent || '';
+            if (line.trim()) pTexts.push(line.trim());
+          }
+          cells.push(pTexts.join(' ').replace(/\s+/g, ' ').trim());
+        }
+        if (cells.some(x => x !== '')) rows.push(cells);
+      }
+      return rows;
+    }
+
+    // =========================================================================
+    // 5. AUTO-CLASSIFICATION ENGINE (STRICT PRIORITY)
+    // =========================================================================
+    function classifyPersonnel(rank, position) {
+      const r = (rank || '').trim().toLowerCase();
+      const p = (position || '').trim().replace(/\s+/g, ' ').toLowerCase();
+
+      if (r.includes('cn')) return 'QNCN';
+
+      const sqSymbolRegex = /^[1-4]\/{1,2}$/;
+      const sqTextList = [
+        'thiếu úy', 'trung úy', 'thượng úy', 'đại úy',
+        'thiếu tá', 'trung tá', 'thượng tá', 'đại tá',
+        'thiếu uý', 'trung uý', 'thượng uý', 'đại uý'
+      ];
+      if (sqSymbolRegex.test(r) || sqTextList.some(t => r.includes(t))) return 'SQ';
+
+      const hsqList = (appState.hsqKeywords || []).map(k => k.trim().toLowerCase()).filter(Boolean);
+      if (hsqList.some(kw => p.includes(kw))) return 'HSQ';
+
+      return 'CS';
+    }
+
+    function getCategoryBadgeHTML(cat) {
+      return `<span class="cat-badge cat-${cat || 'CS'}">${cat || 'CS'}</span>`;
+    }
+
+    // =========================================================================
+    // 6. INITIAL DATA & STORAGE
+    // =========================================================================
+    function createInitialData() {
+      const units = [
+        { id: 'u_db', name: 'Tiểu đoàn bộ', code: 'dBo' },
+        { id: 'u_c1', name: 'Đại đội 1', code: 'C1' },
+        { id: 'u_c2', name: 'Đại đội 2', code: 'C2' }
+      ];
+
+      const personnel = [
+        { id: 'p_01', name: 'Nguyễn Văn Dũng',    rank: '2//',  position: 'dp',   unitId: 'u_db', note: '' },
+        { id: 'p_02', name: 'Phạm Tiến Đạt',      rank: '2/',   position: 'tl',   unitId: 'u_db', note: '' },
+        { id: 'p_03', name: 'Nguyễn Việt Hoàng',  rank: '3/',   position: 'TLTM', unitId: 'u_db', note: '' },
+        { id: 'p_04', name: 'Trần Minh Phúc',     rank: '2/CN', position: 'NV',   unitId: 'u_db', note: '' },
+        { id: 'p_05', name: 'Lê Anh Tuấn',        rank: '1//CN',position: 'LX',   unitId: 'u_db', note: '' },
+        { id: 'p_06', name: 'Trần Văn Hải',       rank: 'H2',   position: 'atTS', unitId: 'u_db', note: '' },
+        { id: 'p_07', name: 'Hồ Đình Thắng',      rank: 'H2',   position: 'atKT', unitId: 'u_db', note: '' },
+        { id: 'p_08', name: 'Vũ Hoàng Long',      rank: 'B2',   position: 'CS',   unitId: 'u_db', note: '' },
+
+        { id: 'p_09', name: 'Trần Thế Hiển',      rank: '4/',   position: 'ct',   unitId: 'u_c1', note: '' },
+        { id: 'p_10', name: 'Bùi Huy Hạnh',       rank: '2/',   position: 'bt',   unitId: 'u_c1', note: '' },
+        { id: 'p_11', name: 'Nguyễn Tiến Cường',  rank: '3/CN', position: 'LX',   unitId: 'u_c1', note: '' },
+        { id: 'p_12', name: 'Đỗ Văn Phương',      rank: '1/CN', position: 'NV',   unitId: 'u_c1', note: '' },
+        { id: 'p_13', name: 'Tô Văn Tốt',         rank: 'H2',   position: 'atTS', unitId: 'u_c1', note: '' },
+        { id: 'p_14', name: 'Lê Văn Long',        rank: 'H2',   position: 'KĐT',  unitId: 'u_c1', note: '' },
+        { id: 'p_15', name: 'Phạm Văn Khánh',     rank: 'B2',   position: 'CS',   unitId: 'u_c1', note: '' },
+        { id: 'p_16', name: 'Võ Minh Quân',       rank: 'B1',   position: 'CS',   unitId: 'u_c1', note: '' },
+
+        { id: 'p_17', name: 'Lê Hoàng Nam',       rank: '3/',   position: 'cp',   unitId: 'u_c2', note: '' },
+        { id: 'p_18', name: 'Trần Hữu Doanh Hào', rank: '1/',   position: 'bt',   unitId: 'u_c2', note: '' },
+        { id: 'p_19', name: 'Bùi Huy Hoàng',      rank: '2/',   position: 'bt',   unitId: 'u_c2', note: '' },
+        { id: 'p_20', name: 'Nguyễn Văn Tân',     rank: '2/CN', position: 'NV',   unitId: 'u_c2', note: '' },
+        { id: 'p_21', name: 'Phạm Quang Tường',   rank: '1//CN',position: 'LX',   unitId: 'u_c2', note: '' },
+        { id: 'p_22', name: 'Cao Thành Danh',     rank: 'H2',   position: 'atTS', unitId: 'u_c2', note: '' },
+        { id: 'p_23', name: 'Bùi Đức Thịnh',      rank: 'H1',   position: 'KĐT',  unitId: 'u_c2', note: '' },
+        { id: 'p_24', name: 'Nguyễn Văn Hậu',     rank: 'B2',   position: 'CS',   unitId: 'u_c2', note: '' }
+      ];
+
+      const today = getTodayISO();
+      const todayAtt = {
+        'p_01': 'PTT',
+        'p_02': 'KHAC',
+        'p_04': 'CTX',
+        'p_10': 'PTT',
+        'p_15': 'HOCXA',
+        'p_17': 'PTT',
+        'p_19': 'CTX',
+        'p_24': 'HOCXA'
+      };
+      const todayOther = {
+        'p_02': 'Trực ban nội vụ'
+      };
+
+      return {
+        mainUnitName: 'Tiểu đoàn 1',
+        customLogo: null,
+        hsqKeywords: ['Y tá', 'KĐT', 'atTT', 'atTS', 'atKT'],
+        units,
+        personnel,
+        attendance: { [today]: todayAtt },
+        otherReasons: { [today]: todayOther },
+        notes: {}
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('qlqs_qdndvn_v2');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.units) && Array.isArray(parsed.personnel)) {
+            appState = Object.assign(createInitialData(), parsed);
+            if (!appState.otherReasons) appState.otherReasons = {};
+            return;
+          }
+        }
+      } catch (e) {
+        console.error('Lỗi đọc localStorage:', e);
+      }
+      appState = createInitialData();
+      saveState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        showToast('Bộ nhớ đầy, không thể lưu!', true);
+      }
+    }
+
+    // =========================================================================
+    // 7. HEADER & NAVIGATION
+    // =========================================================================
+    function renderLogo() {
+      const container = document.getElementById('headerLogoContainer');
+      const modalPreview = document.getElementById('logoPreviewModal');
+      const html = appState.customLogo
+        ? `<img src="${appState.customLogo}" alt="Logo đơn vị" style="width:100%;height:100%;object-fit:contain;border-radius:3px;" />`
+        : DEFAULT_LOGO_SVG;
+      container.innerHTML = html;
+      if (modalPreview) modalPreview.innerHTML = html;
+    }
+
+    function updateMainUnitName(val) {
+      appState.mainUnitName = val.trim() || 'Tiểu đoàn 1';
+      document.getElementById('mainUnitNameInput').value = appState.mainUnitName;
+      saveState();
+      if (currentTab === 'stats') {
+        renderStatsTable();
+        generateReportText(true);
+      }
+    }
+
+    function handleDateChange(newDate) {
+      if (!newDate) return;
+      currentDate = newDate;
+      renderAll();
+    }
+
+    function switchTab(tabName) {
+      currentTab = tabName;
+      ['attendance', 'stats', 'manage'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+        document.getElementById(`tabBtn-${t}`).classList.toggle('active', t === tabName);
+      });
+
+      if (tabName === 'attendance') renderAttendanceList();
+      if (tabName === 'stats') {
+        renderStatsTable();
+        generateReportText(true);
+      }
+      if (tabName === 'manage') {
+        renderUnitsList();
+        renderHsqKeywords();
+        renderPersonnelTable();
+      }
+    }
+
+    function populateUnitDropdowns() {
+      const selects = ['attFilterUnit', 'mngFilterUnit', 'personUnitInput'];
+      selects.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prevVal = el.value;
+        let html = id === 'personUnitInput' ? '' : '<option value="ALL">Tất cả đơn vị</option>';
+        appState.units.forEach(u => {
+          html += `<option value="${u.id}">${escapeHTML(u.name)} (${escapeHTML(u.code)})</option>`;
+        });
+        el.innerHTML = html;
+        if (prevVal && [...el.options].some(o => o.value === prevVal)) el.value = prevVal;
+      });
+    }
+
+    // =========================================================================
+    // 8. TAB 1: DAILY ATTENDANCE (NO "Tên báo cáo", ONLY SPECIFIC REASON FOR "Khác")
+    // =========================================================================
+    function getPersonStatus(personId, dateStr = currentDate) {
+      return (appState.attendance[dateStr] && appState.attendance[dateStr][personId]) || 'PRESENT';
+    }
+
+    function getPersonOtherReason(personId, dateStr = currentDate) {
+      return (appState.otherReasons[dateStr] && appState.otherReasons[dateStr][personId]) || '';
+    }
+
+    function setPersonStatus(personId, statusId) {
+      if (!appState.attendance[currentDate]) appState.attendance[currentDate] = {};
+      appState.attendance[currentDate][personId] = statusId;
+      saveState();
+      renderAttendanceList();
+      if (statusId === 'KHAC') {
+        setTimeout(() => {
+          const inp = document.getElementById(`otherReason_${personId}`);
+          if (inp) inp.focus();
+        }, 30);
+      }
+    }
+
+    function setPersonOtherReason(personId, reasonVal) {
+      if (!appState.otherReasons[currentDate]) appState.otherReasons[currentDate] = {};
+      appState.otherReasons[currentDate][personId] = reasonVal.trim();
+      saveState();
+    }
+
+    function markAllPresent() {
+      showConfirm(
+        'Đặt tất cả Có mặt',
+        `Xác nhận đặt toàn bộ quân số ngày ${formatDateVN(currentDate)} thành "Có mặt"?`,
+        () => {
+          appState.attendance[currentDate] = {};
+          appState.otherReasons[currentDate] = {};
+          saveState();
+          renderAttendanceList();
+          showToast('Đã đặt toàn bộ quân số Có mặt');
+        }
+      );
+    }
+
+    function copyYesterdayAttendance() {
+      const d = new Date(currentDate + 'T00:00:00');
+      d.setDate(d.getDate() - 1);
+      const yStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const prevData = appState.attendance[yStr];
+      if (!prevData || Object.keys(prevData).length === 0) {
+        showToast(`Không có dữ liệu điểm danh ngày ${formatDateVN(yStr)}`, true);
+        return;
+      }
+      appState.attendance[currentDate] = { ...prevData };
+      if (appState.otherReasons[yStr]) {
+        appState.otherReasons[currentDate] = { ...appState.otherReasons[yStr] };
+      }
+      saveState();
+      renderAttendanceList();
+      showToast(`Đã sao chép trạng thái ngày ${formatDateVN(yStr)}`);
+    }
+
+    function renderAttendanceList() {
+      const unitFilter = document.getElementById('attFilterUnit').value;
+      const catFilter = document.getElementById('attFilterCategory').value;
+      const statusFilter = document.getElementById('attFilterStatus').value;
+      const search = (document.getElementById('attSearchInput').value || '').trim().toLowerCase();
+
+      document.getElementById('attQuickDateLabel').textContent = formatDateVN(currentDate);
+
+      let total = appState.personnel.length;
+      let present = 0;
+      let absent = 0;
+      appState.personnel.forEach(p => {
+        if (getPersonStatus(p.id) === 'PRESENT') present++;
+        else absent++;
+      });
+
+      const rate = total > 0 ? Math.round((present / total) * 100) : 0;
+      document.getElementById('kpiTotal').textContent = total;
+      document.getElementById('kpiPresent').textContent = present;
+      document.getElementById('kpiAbsent').textContent = absent;
+      document.getElementById('kpiRate').textContent = `${rate}%`;
+
+      const unitMap = Object.fromEntries(appState.units.map(u => [u.id, u]));
+      const filtered = appState.personnel.filter(p => {
+        const cat = classifyPersonnel(p.rank, p.position);
+        const st = getPersonStatus(p.id);
+        if (unitFilter !== 'ALL' && p.unitId !== unitFilter) return false;
+        if (catFilter !== 'ALL' && cat !== catFilter) return false;
+        if (statusFilter === 'PRESENT' && st !== 'PRESENT') return false;
+        if (statusFilter === 'ABSENT' && st === 'PRESENT') return false;
+        if (search) {
+          const hay = `${p.name} ${p.rank} ${p.position} ${unitMap[p.unitId]?.name || ''} ${unitMap[p.unitId]?.code || ''}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('attListTitle').textContent =
+        `DANH SÁCH ĐIỂM DANH NGÀY ${formatDateVN(currentDate)} (${filtered.length} QUÂN NHÂN)`;
+
+      const container = document.getElementById('attendanceListContainer');
+      if (filtered.length === 0) {
+        container.innerHTML = `<div style="padding:32px;text-align:center;color:#6b7280;font-size:13.5px;">Không tìm thấy quân nhân nào phù hợp bộ lọc.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(p => {
+        const cat = classifyPersonnel(p.rank, p.position);
+        const st = getPersonStatus(p.id);
+        const isPresent = st === 'PRESENT';
+        const isOther = st === 'KHAC';
+        const unit = unitMap[p.unitId] || { code: '?', name: 'Chưa rõ' };
+        const otherReason = getPersonOtherReason(p.id);
+
+        const buttonsHTML = STATUS_OPTIONS.map(opt => {
+          const isSelected = st === opt.id;
+          const cls = isSelected
+            ? (opt.isAbsent ? 'selected-absent' : 'selected-present')
+            : '';
+          return `<button type="button" class="st-btn ${cls}" onclick="setPersonStatus('${p.id}', '${opt.id}')">${opt.label}</button>`;
+        }).join('');
+
+        // Only show specific reason input when "Khác" is selected
+        const otherReasonHTML = isOther ? `
+          <div class="other-reason-box">
+            <span class="other-reason-label">📝 Lý do khác cụ thể:</span>
+            <input id="otherReason_${p.id}" type="text" class="other-reason-input"
+              value="${escapeHTML(otherReason)}"
+              placeholder="Nhập lý do cụ thể (vd: trực ban, khám bệnh, việc gia đình...)"
+              oninput="setPersonOtherReason('${p.id}', this.value)" />
+          </div>
+        ` : '';
+
+        return `
+          <div class="att-item ${!isPresent ? 'is-absent' : ''}">
+            <div class="att-row">
+              <div class="att-person">
+                <div class="att-status-icon ${isPresent ? 'present' : 'absent'}">${isPresent ? '✓' : '✕'}</div>
+                <div style="min-width:0;">
+                  <div class="att-name-line">
+                    <span class="rank-text">${escapeHTML(p.rank)}</span>
+                    <span class="name-text">${escapeHTML(p.name)}</span>
+                    ${getCategoryBadgeHTML(cat)}
+                  </div>
+                  <div class="att-sub">
+                    <strong style="color:var(--army-dark);">${escapeHTML(unit.code)}</strong>
+                    <span>•</span>
+                    <span>${escapeHTML(p.position)}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="status-btn-group">${buttonsHTML}</div>
+            </div>
+            ${otherReasonHTML}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 9. TAB 2: STATS TABLE, AUTO REPORT & EXPORTS (WORD + CSV + PDF)
+    // =========================================================================
+    function computeStatsData() {
+      const rows = appState.units.map(u => {
+        const members = appState.personnel.filter(p => p.unitId === u.id);
+        const row = {
+          unit: u,
+          total: members.length,
+          cm: 0, vm: 0,
+          cmCat: { SQ: 0, QNCN: 0, HSQ: 0, CS: 0 },
+          vmCat: { SQ: 0, QNCN: 0, HSQ: 0, CS: 0 },
+          reasons: { PTT: 0, VIEN: 0, CTX: 0, HOCXA: 0, KHAC: 0 },
+          absentList: []
+        };
+
+        members.forEach(p => {
+          const cat = classifyPersonnel(p.rank, p.position);
+          const st = getPersonStatus(p.id);
+          if (st === 'PRESENT') {
+            row.cm++;
+            row.cmCat[cat]++;
+          } else {
+            row.vm++;
+            row.vmCat[cat]++;
+            if (row.reasons[st] !== undefined) row.reasons[st]++;
+            const otherDetail = st === 'KHAC' ? getPersonOtherReason(p.id) : '';
+            row.absentList.push({ person: p, status: st, cat, otherDetail });
+          }
+        });
+        return row;
+      });
+
+      const grand = {
+        total: 0, cm: 0, vm: 0,
+        cmCat: { SQ: 0, QNCN: 0, HSQ: 0, CS: 0 },
+        vmCat: { SQ: 0, QNCN: 0, HSQ: 0, CS: 0 },
+        reasons: { PTT: 0, VIEN: 0, CTX: 0, HOCXA: 0, KHAC: 0 }
+      };
+
+      rows.forEach(r => {
+        grand.total += r.total;
+        grand.cm += r.cm;
+        grand.vm += r.vm;
+        ['SQ', 'QNCN', 'HSQ', 'CS'].forEach(c => {
+          grand.cmCat[c] += r.cmCat[c];
+          grand.vmCat[c] += r.vmCat[c];
+        });
+        ['PTT', 'VIEN', 'CTX', 'HOCXA', 'KHAC'].forEach(k => {
+          grand.reasons[k] += r.reasons[k];
+        });
+      });
+
+      return { rows, grand };
+    }
+
+    function updateUnitNote(unitId, value) {
+      if (!appState.notes[currentDate]) appState.notes[currentDate] = {};
+      appState.notes[currentDate][unitId] = value;
+      saveState();
+    }
+
+    function renderStatsTable() {
+      const dateVN = formatDateVN(currentDate);
+      document.getElementById('statsDateLabel').textContent = dateVN;
+      document.getElementById('printUnitName').textContent = appState.mainUnitName;
+      document.getElementById('printDateLabel').textContent = dateVN;
+
+      const { rows, grand } = computeStatsData();
+      const tbody = document.getElementById('statsTableBody');
+      const fmtReason = val => val === 0 ? '' : pad2(val);
+
+      let html = rows.map((r, idx) => {
+        const noteVal = (appState.notes[currentDate] && appState.notes[currentDate][r.unit.id]) || '';
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td class="col-unit">${escapeHTML(r.unit.name)}</td>
+            <td>${r.total}</td>
+            <td>${pad2(r.cm)}</td>
+            <td>${pad2(r.vm)}</td>
+            <td>${pad2(r.cmCat.SQ)}</td>
+            <td>${pad2(r.cmCat.QNCN)}</td>
+            <td>${pad2(r.cmCat.HSQ)}</td>
+            <td>${pad2(r.cmCat.CS)}</td>
+            <td>${pad2(r.vmCat.SQ)}</td>
+            <td>${pad2(r.vmCat.QNCN)}</td>
+            <td>${pad2(r.vmCat.HSQ)}</td>
+            <td>${pad2(r.vmCat.CS)}</td>
+            <td>${fmtReason(r.reasons.PTT)}</td>
+            <td>${fmtReason(r.reasons.VIEN)}</td>
+            <td>${fmtReason(r.reasons.CTX)}</td>
+            <td>${fmtReason(r.reasons.HOCXA)}</td>
+            <td>${fmtReason(r.reasons.KHAC)}</td>
+            <td class="col-note">
+              <input type="text" class="note-input" value="${escapeHTML(noteVal)}" onchange="updateUnitNote('${r.unit.id}', this.value)" placeholder="..." />
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      html += `
+        <tr class="total-row">
+          <td></td>
+          <td class="col-unit" style="text-align:center;">Tổng</td>
+          <td>${grand.total}</td>
+          <td>${pad2(grand.cm)}</td>
+          <td>${pad2(grand.vm)}</td>
+          <td>${pad2(grand.cmCat.SQ)}</td>
+          <td>${pad2(grand.cmCat.QNCN)}</td>
+          <td>${pad2(grand.cmCat.HSQ)}</td>
+          <td>${pad2(grand.cmCat.CS)}</td>
+          <td>${pad2(grand.vmCat.SQ)}</td>
+          <td>${pad2(grand.vmCat.QNCN)}</td>
+          <td>${pad2(grand.vmCat.HSQ)}</td>
+          <td>${pad2(grand.vmCat.CS)}</td>
+          <td>${fmtReason(grand.reasons.PTT)}</td>
+          <td>${fmtReason(grand.reasons.VIEN)}</td>
+          <td>${fmtReason(grand.reasons.CTX)}</td>
+          <td>${fmtReason(grand.reasons.HOCXA)}</td>
+          <td>${fmtReason(grand.reasons.KHAC)}</td>
+          <td></td>
+        </tr>
+      `;
+
+      tbody.innerHTML = html;
+    }
+
+    function generateReportText(forceOverwrite = false) {
+      const { rows, grand } = computeStatsData();
+      const useShortName = document.getElementById('optShortName').checked;
+      const groupByReason = document.getElementById('optGroupByReason').checked;
+      const includeDate = document.getElementById('optIncludeDate').checked;
+
+      const totSQ = grand.cmCat.SQ + grand.vmCat.SQ;
+      const totQNCN = grand.cmCat.QNCN + grand.vmCat.QNCN;
+      const totHSQ = grand.cmCat.HSQ + grand.vmCat.HSQ;
+      const totCS = grand.cmCat.CS + grand.vmCat.CS;
+
+      const headerLine = includeDate
+        ? `Báo cáo TT Quân số ${appState.mainUnitName} (Ngày ${formatDateVN(currentDate)})`
+        : `Báo cáo TT Quân số ${appState.mainUnitName}`;
+
+      const lineTong = `Tổng:   ${String(grand.total).padStart(3, ' ')}  ( ${pad2Always(totSQ)}-${pad2Always(totQNCN)}-${pad2Always(totHSQ)}-${pad2Always(totCS)})`;
+      const lineCM   = `Có mặt: ${String(grand.cm).padStart(3, ' ')}  ( ${pad2Always(grand.cmCat.SQ)}-${pad2Always(grand.cmCat.QNCN)}-${pad2Always(grand.cmCat.HSQ)}-${pad2Always(grand.cmCat.CS)})`;
+      const lineVM   = `Vắng:   ${String(grand.vm).padStart(3, ' ')}  ( ${pad2Always(grand.vmCat.SQ)}-${pad2Always(grand.vmCat.QNCN)}-${pad2Always(grand.vmCat.HSQ)}-${pad2Always(grand.vmCat.CS)})`;
+
+      const formatAbsentPerson = (item) => {
+        const p = item.person;
+        const baseName = useShortName
+          ? getAutoShortName(p)
+          : `${p.name}${p.position && p.position !== 'CS' ? ' (' + p.position + ')' : ''}`;
+        if (item.status === 'KHAC' && item.otherDetail) {
+          return `${baseName} (${item.otherDetail})`;
+        }
+        return baseName;
+      };
+
+      let reasonLine = 'Lý do: Không có quân nhân vắng mặt.';
+      if (grand.vm > 0) {
+        const reasonOrder = [
+          { key: 'HOCXA', label: 'học xa' },
+          { key: 'PTT',   label: 'PTT' },
+          { key: 'VIEN',  label: 'viện' },
+          { key: 'CTX',   label: 'CTX' },
+          { key: 'KHAC',  label: 'khác' }
+        ];
+
+        if (!groupByReason) {
+          const countParts = reasonOrder
+            .filter(r => grand.reasons[r.key] > 0)
+            .map(r => `${grand.reasons[r.key]} ${r.label}`);
+
+          const unitParts = rows
+            .filter(r => r.absentList.length > 0)
+            .map(r => `${r.unit.code}: ${r.absentList.map(formatAbsentPerson).join(', ')}`);
+
+          reasonLine = `Lý do: ${countParts.join(', ')} (${unitParts.join('; ')})`;
+        } else {
+          const parts = reasonOrder
+            .filter(r => grand.reasons[r.key] > 0)
+            .map(r => {
+              const names = [];
+              rows.forEach(row => {
+                const matched = row.absentList.filter(a => a.status === r.key);
+                if (matched.length > 0) {
+                  names.push(`${row.unit.code}: ${matched.map(formatAbsentPerson).join(', ')}`);
+                }
+              });
+              return `${grand.reasons[r.key]} ${r.label} (${names.join('; ')})`;
+            });
+          reasonLine = `Lý do: ${parts.join('; ')}`;
+        }
+      }
+
+      const fullText = [headerLine, lineTong, lineCM, lineVM, reasonLine].join('\n');
+      const textarea = document.getElementById('reportTextarea');
+      if (forceOverwrite || !textarea.value) textarea.value = fullText;
+    }
+
+    function copyReportText() {
+      const textarea = document.getElementById('reportTextarea');
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(textarea.value);
+        } else {
+          document.execCommand('copy');
+        }
+        showToast('Đã sao chép văn bản báo cáo!');
+      } catch (err) {
+        showToast('Không thể sao chép tự động, vui lòng copy thủ công', true);
+      }
+    }
+
+    async function exportStatsCSV() {
+      const { rows, grand } = computeStatsData();
+      const headers = [
+        'TT', 'Đơn vị', 'Tổng QS', 'CM', 'VM',
+        'CM_SQ', 'CM_QNCN', 'CM_HSQ', 'CM_CS',
+        'VM_SQ', 'VM_QNCN', 'VM_HSQ', 'VM_CS',
+        'Phép TT', 'Viện', 'Công tác xa', 'Học xa', 'Khác', 'Ghi chú'
+      ];
+      const csvRows = [headers.join(',')];
+      rows.forEach((r, i) => {
+        const note = (appState.notes[currentDate] && appState.notes[currentDate][r.unit.id]) || '';
+        csvRows.push([
+          i + 1, `"${r.unit.name}"`, r.total, r.cm, r.vm,
+          r.cmCat.SQ, r.cmCat.QNCN, r.cmCat.HSQ, r.cmCat.CS,
+          r.vmCat.SQ, r.vmCat.QNCN, r.vmCat.HSQ, r.vmCat.CS,
+          r.reasons.PTT || '', r.reasons.VIEN || '', r.reasons.CTX || '', r.reasons.HOCXA || '', r.reasons.KHAC || '',
+          `"${note.replace(/"/g, '""')}"`
+        ].join(','));
+      });
+      csvRows.push([
+        '', '"Tổng"', grand.total, grand.cm, grand.vm,
+        grand.cmCat.SQ, grand.cmCat.QNCN, grand.cmCat.HSQ, grand.cmCat.CS,
+        grand.vmCat.SQ, grand.vmCat.QNCN, grand.vmCat.HSQ, grand.vmCat.CS,
+        grand.reasons.PTT || '', grand.reasons.VIEN || '', grand.reasons.CTX || '', grand.reasons.HOCXA || '', grand.reasons.KHAC || '',
+        ''
+      ].join(','));
+
+      const blob = new Blob(['\uFEFF' + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      await downloadFile(blob, `Thong_ke_quan_so_${currentDate}.csv`);
+      showToast('Đã xuất file Excel (.CSV) chuẩn UTF-8');
+    }
+
+    async function exportStatsWord() {
+      const { rows, grand } = computeStatsData();
+      const dateVN = formatDateVN(currentDate);
+      const fmtR = v => v === 0 ? '' : pad2(v);
+
+      // Total usable width on A4 Landscape (16838 - 1700 = 15138 dxa)
+      const colW = [450, 1750, 750, 560, 560, 550, 660, 550, 550, 550, 660, 550, 550, 750, 600, 820, 680, 600, 2998];
+      const totalW = colW.reduce((a, b) => a + b, 0);
+
+      const hRow1 = `<w:tr><w:trPr><w:tblHeader/></w:trPr>` +
+        wCell('TT', { width: colW[0], bold: true, sizePt: 11, vMerge: 'restart', fill: 'F3F6EE' }) +
+        wCell('Đơn vị', { width: colW[1], bold: true, sizePt: 11, vMerge: 'restart', fill: 'F3F6EE' }) +
+        wCell('Tổng QS', { width: colW[2], bold: true, sizePt: 11, vMerge: 'restart', fill: 'F3F6EE' }) +
+        wCell('CM', { width: colW[3], bold: true, sizePt: 11, vMerge: 'restart', fill: 'F3F6EE' }) +
+        wCell('VM', { width: colW[4], bold: true, sizePt: 11, vMerge: 'restart', fill: 'F3F6EE' }) +
+        wCell('Thành phần có mặt', { width: colW[5]+colW[6]+colW[7]+colW[8], bold: true, sizePt: 11, span: 4, fill: 'F3F6EE' }) +
+        wCell('Thành phần vắng mặt', { width: colW[9]+colW[10]+colW[11]+colW[12], bold: true, sizePt: 11, span: 4, fill: 'F3F6EE' }) +
+        wCell('Lý do vắng', { width: colW[13]+colW[14]+colW[15]+colW[16]+colW[17], bold: true, sizePt: 11, span: 5, fill: 'F3F6EE' }) +
+        wCell('Ghi chú', { width: colW[18], bold: true, sizePt: 11, vMerge: 'restart', fill: 'F3F6EE' }) +
+        `</w:tr>`;
+
+      const hRow2 = `<w:tr><w:trPr><w:tblHeader/></w:trPr>` +
+        wCell('', { width: colW[0], vMerge: 'continue', fill: 'F3F6EE' }) +
+        wCell('', { width: colW[1], vMerge: 'continue', fill: 'F3F6EE' }) +
+        wCell('', { width: colW[2], vMerge: 'continue', fill: 'F3F6EE' }) +
+        wCell('', { width: colW[3], vMerge: 'continue', fill: 'F3F6EE' }) +
+        wCell('', { width: colW[4], vMerge: 'continue', fill: 'F3F6EE' }) +
+        ['SQ','QNCN','HSQ','CS','SQ','QNCN','HSQ','CS','Phép, TT','Viện','Công tác xa','Học xa','Khác']
+          .map((lbl, idx) => wCell(lbl, { width: colW[5 + idx], bold: true, sizePt: 10.5, fill: 'F3F6EE' })).join('') +
+        wCell('', { width: colW[18], vMerge: 'continue', fill: 'F3F6EE' }) +
+        `</w:tr>`;
+
+      const dataRows = rows.map((r, i) => {
+        const note = (appState.notes[currentDate] && appState.notes[currentDate][r.unit.id]) || '';
+        const vals = [
+          String(i + 1), r.unit.name, String(r.total), pad2(r.cm), pad2(r.vm),
+          pad2(r.cmCat.SQ), pad2(r.cmCat.QNCN), pad2(r.cmCat.HSQ), pad2(r.cmCat.CS),
+          pad2(r.vmCat.SQ), pad2(r.vmCat.QNCN), pad2(r.vmCat.HSQ), pad2(r.vmCat.CS),
+          fmtR(r.reasons.PTT), fmtR(r.reasons.VIEN), fmtR(r.reasons.CTX), fmtR(r.reasons.HOCXA), fmtR(r.reasons.KHAC),
+          note
+        ];
+        return `<w:tr>` + vals.map((v, cIdx) =>
+          wCell(v, { width: colW[cIdx], sizePt: 11, align: cIdx === 1 || cIdx === 18 ? 'left' : 'center' })
+        ).join('') + `</w:tr>`;
+      }).join('');
+
+      const totalVals = [
+        '', 'Tổng', String(grand.total), pad2(grand.cm), pad2(grand.vm),
+        pad2(grand.cmCat.SQ), pad2(grand.cmCat.QNCN), pad2(grand.cmCat.HSQ), pad2(grand.cmCat.CS),
+        pad2(grand.vmCat.SQ), pad2(grand.vmCat.QNCN), pad2(grand.vmCat.HSQ), pad2(grand.vmCat.CS),
+        fmtR(grand.reasons.PTT), fmtR(grand.reasons.VIEN), fmtR(grand.reasons.CTX), fmtR(grand.reasons.HOCXA), fmtR(grand.reasons.KHAC),
+        ''
+      ];
+      const totalRow = `<w:tr>` + totalVals.map((v, cIdx) =>
+        wCell(v, { width: colW[cIdx], bold: true, sizePt: 11, fill: 'FEF9C3', align: 'center' })
+      ).join('') + `</w:tr>`;
+
+      const reportText = document.getElementById('reportTextarea').value || '';
+      const reportParas = reportText.split(/\r?\n/).map(line => wPara(line, { sizePt: 12.5, spaceAfter: 40 })).join('');
+
+      const bodyXml =
+        wPara(`BẢNG THỐNG KÊ QUÂN SỐ ${appState.mainUnitName.toUpperCase()}`, { bold: true, sizePt: 15, align: 'center', spaceAfter: 40 }) +
+        wPara(`Ngày ${dateVN}`, { italic: true, sizePt: 13, align: 'center', spaceAfter: 160 }) +
+        wTableWrap(hRow1 + hRow2 + dataRows + totalRow, totalW) +
+        wPara('TỔNG HỢP BÁO CÁO QUÂN SỐ:', { bold: true, sizePt: 13, spaceBefore: 200, spaceAfter: 60 }) +
+        reportParas;
+
+      const blob = createDocxBlob(bodyXml, { landscape: true });
+      await downloadFile(blob, `Thong_ke_quan_so_${currentDate}.docx`);
+      showToast('Đã xuất Bảng thống kê Word (.DOCX) khổ A4 ngang');
+    }
+
+    async function exportReportWord() {
+      const dateVN = formatDateVN(currentDate);
+      const reportText = document.getElementById('reportTextarea').value || '';
+      const lines = reportText.split(/\r?\n/);
+
+      const bodyXml =
+        wPara(appState.mainUnitName.toUpperCase(), { bold: true, sizePt: 14, align: 'left', spaceAfter: 40 }) +
+        wPara('BÁO CÁO QUÂN SỐ NGÀY', { bold: true, sizePt: 15, align: 'center', spaceBefore: 120, spaceAfter: 40 }) +
+        wPara(`Ngày ${dateVN}`, { italic: true, sizePt: 13, align: 'center', spaceAfter: 200 }) +
+        lines.map(line => wPara(line, { sizePt: 14, spaceAfter: 80 })).join('');
+
+      const blob = createDocxBlob(bodyXml, { landscape: false });
+      await downloadFile(blob, `Bao_cao_quan_so_${currentDate}.docx`);
+      showToast('Đã xuất Văn bản báo cáo Word (.DOCX)');
+    }
+
+    // =========================================================================
+    // 10. TAB 3: PERSONNEL & UNIT MANAGEMENT + ROSTER EXPORTS
+    // =========================================================================
+    function renderUnitsList() {
+      const container = document.getElementById('unitsListContainer');
+      container.innerHTML = appState.units.map(u => {
+        const count = appState.personnel.filter(p => p.unitId === u.id).length;
+        return `
+          <div class="unit-item">
+            <div>
+              <strong style="font-size:13.5px;color:var(--army-dark);">${escapeHTML(u.name)}</strong>
+              <span class="unit-code-pill">${escapeHTML(u.code)}</span>
+              <span style="margin-left:8px;font-size:12px;color:var(--text-muted);">(${count} quân nhân)</span>
+            </div>
+            <div class="flex-row">
+              <button type="button" class="btn btn-soft btn-sm" onclick="openUnitModal('${u.id}')">Sửa</button>
+              <button type="button" class="btn btn-danger-soft btn-sm" onclick="deleteUnit('${u.id}')">Xóa</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openUnitModal(unitId = null) {
+      document.getElementById('unitIdInput').value = unitId || '';
+      if (unitId) {
+        const u = appState.units.find(x => x.id === unitId);
+        document.getElementById('unitModalTitle').textContent = 'Chỉnh sửa đơn vị';
+        document.getElementById('unitNameInput').value = u ? u.name : '';
+        document.getElementById('unitCodeInput').value = u ? u.code : '';
+      } else {
+        document.getElementById('unitModalTitle').textContent = 'Thêm đơn vị mới';
+        document.getElementById('unitNameInput').value = '';
+        document.getElementById('unitCodeInput').value = '';
+      }
+      openModal('unitModal');
+    }
+
+    function saveUnit(e) {
+      e.preventDefault();
+      const id = document.getElementById('unitIdInput').value;
+      const name = document.getElementById('unitNameInput').value.trim();
+      const code = document.getElementById('unitCodeInput').value.trim();
+      if (!name || !code) return;
+
+      if (id) {
+        const u = appState.units.find(x => x.id === id);
+        if (u) { u.name = name; u.code = code; }
+      } else {
+        appState.units.push({ id: generateId('u'), name, code });
+      }
+      saveState();
+      closeModal('unitModal');
+      renderAll();
+      showToast('Đã lưu thông tin đơn vị');
+    }
+
+    function deleteUnit(unitId) {
+      if (appState.units.length <= 1) {
+        showToast('Phải giữ lại ít nhất 1 đơn vị!', true);
+        return;
+      }
+      const count = appState.personnel.filter(p => p.unitId === unitId).length;
+      if (count > 0) {
+        showToast(`Không thể xóa vì vẫn còn ${count} quân nhân thuộc đơn vị này!`, true);
+        return;
+      }
+      showConfirm('Xóa đơn vị', 'Bạn có chắc muốn xóa đơn vị này?', () => {
+        appState.units = appState.units.filter(u => u.id !== unitId);
+        saveState();
+        renderAll();
+        showToast('Đã xóa đơn vị');
+      });
+    }
+
+    function renderHsqKeywords() {
+      const container = document.getElementById('hsqKeywordsList');
+      container.innerHTML = appState.hsqKeywords.map((kw, idx) => `
+        <span class="kw-chip">
+          ${escapeHTML(kw)}
+          <button type="button" onclick="removeHsqKeyword(${idx})">×</button>
+        </span>
+      `).join('');
+    }
+
+    function addHsqKeyword() {
+      const input = document.getElementById('newHsqKeywordInput');
+      const val = input.value.trim();
+      if (!val) return;
+      if (!appState.hsqKeywords.some(k => k.toLowerCase() === val.toLowerCase())) {
+        appState.hsqKeywords.push(val);
+        saveState();
+        renderHsqKeywords();
+        renderPersonnelTable();
+        showToast(`Đã thêm chức vụ HSQ: ${val}`);
+      }
+      input.value = '';
+    }
+
+    function removeHsqKeyword(idx) {
+      appState.hsqKeywords.splice(idx, 1);
+      saveState();
+      renderHsqKeywords();
+      renderPersonnelTable();
+    }
+
+    function renderPersonnelTable() {
+      const unitFilter = document.getElementById('mngFilterUnit').value;
+      const catFilter = document.getElementById('mngFilterCategory').value;
+      const search = (document.getElementById('mngSearchInput').value || '').trim().toLowerCase();
+      const unitMap = Object.fromEntries(appState.units.map(u => [u.id, u]));
+
+      const filtered = appState.personnel.filter(p => {
+        const cat = classifyPersonnel(p.rank, p.position);
+        if (unitFilter !== 'ALL' && p.unitId !== unitFilter) return false;
+        if (catFilter !== 'ALL' && cat !== catFilter) return false;
+        if (search) {
+          const hay = `${p.name} ${p.rank} ${p.position} ${p.note || ''} ${unitMap[p.unitId]?.name || ''} ${unitMap[p.unitId]?.code || ''}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('mngCountLabel').textContent = `${filtered.length} quân nhân`;
+      const tbody = document.getElementById('personnelTableBody');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="padding:28px;text-align:center;color:#6b7280;">Chưa có quân nhân nào trong danh sách.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((p, idx) => {
+        const cat = classifyPersonnel(p.rank, p.position);
+        const unit = unitMap[p.unitId] || { name: 'Chưa rõ', code: '?' };
+        return `
+          <tr>
+            <td style="text-align:center;color:#6b7280;font-weight:700;">${idx + 1}</td>
+            <td style="font-weight:700;color:#111827;">${escapeHTML(p.name)}</td>
+            <td style="font-weight:900;color:var(--flag-red);">${escapeHTML(p.rank)}</td>
+            <td style="font-weight:600;">${escapeHTML(p.position)}</td>
+            <td style="text-align:center;">${getCategoryBadgeHTML(cat)}</td>
+            <td>${escapeHTML(unit.name)} <span style="font-size:12px;color:#6b7280;">(${escapeHTML(unit.code)})</span></td>
+            <td style="font-size:12.5px;color:#4b5563;">${escapeHTML(p.note || '')}</td>
+            <td style="text-align:right;white-space:nowrap;">
+              <button type="button" class="btn btn-soft btn-sm" onclick="openPersonModal('${p.id}')">Sửa</button>
+              <button type="button" class="btn btn-danger-soft btn-sm" onclick="deletePerson('${p.id}')">Xóa</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openPersonModal(personId = null) {
+      populateUnitDropdowns();
+      document.getElementById('personIdInput').value = personId || '';
+      if (personId) {
+        const p = appState.personnel.find(x => x.id === personId);
+        document.getElementById('personModalTitle').textContent = 'Chỉnh sửa quân nhân';
+        document.getElementById('personNameInput').value = p.name;
+        document.getElementById('personRankInput').value = p.rank;
+        document.getElementById('personPosInput').value = p.position;
+        document.getElementById('personUnitInput').value = p.unitId;
+        document.getElementById('personNoteInput').value = p.note || '';
+      } else {
+        document.getElementById('personModalTitle').textContent = 'Thêm quân nhân mới';
+        document.getElementById('personNameInput').value = '';
+        document.getElementById('personRankInput').value = '';
+        document.getElementById('personPosInput').value = '';
+        document.getElementById('personNoteInput').value = '';
+        if (appState.units.length) document.getElementById('personUnitInput').value = appState.units[0].id;
+      }
+      updateLiveClassification();
+      openModal('personModal');
+    }
+
+    function updateLiveClassification() {
+      const rank = document.getElementById('personRankInput').value;
+      const pos = document.getElementById('personPosInput').value;
+      const cat = classifyPersonnel(rank, pos);
+      document.getElementById('liveClassifyBadge').innerHTML = getCategoryBadgeHTML(cat);
+    }
+
+    function savePerson(e) {
+      e.preventDefault();
+      const id = document.getElementById('personIdInput').value;
+      const name = document.getElementById('personNameInput').value.trim();
+      const rank = document.getElementById('personRankInput').value.trim();
+      const position = document.getElementById('personPosInput').value.trim();
+      const unitId = document.getElementById('personUnitInput').value;
+      const note = document.getElementById('personNoteInput').value.trim();
+
+      if (!name || !rank || !position || !unitId) return;
+
+      if (id) {
+        const p = appState.personnel.find(x => x.id === id);
+        if (p) { p.name = name; p.rank = rank; p.position = position; p.unitId = unitId; p.note = note; }
+        showToast('Đã cập nhật thông tin quân nhân');
+      } else {
+        appState.personnel.push({ id: generateId('p'), name, rank, position, unitId, note });
+        showToast('Đã thêm quân nhân mới');
+      }
+      saveState();
+      closeModal('personModal');
+      renderAll();
+    }
+
+    function deletePerson(personId) {
+      const p = appState.personnel.find(x => x.id === personId);
+      if (!p) return;
+      showConfirm('Xóa quân nhân', `Bạn có chắc muốn xóa "${p.rank} ${p.name}" khỏi danh sách?`, () => {
+        appState.personnel = appState.personnel.filter(x => x.id !== personId);
+        saveState();
+        renderAll();
+        showToast('Đã xóa quân nhân');
+      });
+    }
+
+    function clearAllPersonnel() {
+      showConfirm(
+        'Xóa toàn bộ danh sách',
+        'Hành động này sẽ xóa toàn bộ danh sách quân nhân hiện tại để bạn nhập mới từ đầu. Bạn có chắc chắn?',
+        () => {
+          appState.personnel = [];
+          appState.attendance = {};
+          appState.otherReasons = {};
+          saveState();
+          renderAll();
+          showToast('Đã xóa toàn bộ danh sách quân nhân');
+        }
+      );
+    }
+
+    async function exportRosterWord() {
+      const unitMap = Object.fromEntries(appState.units.map(u => [u.id, u]));
+      const colW = [650, 3200, 1200, 1400, 1300, 1889]; // 9639 dxa fits A4 Portrait cleanly
+      const totalW = colW.reduce((a, b) => a + b, 0);
+
+      const headerRow = `<w:tr><w:trPr><w:tblHeader/></w:trPr>` +
+        ['TT', 'HỌ VÀ TÊN', 'CẤP BẬC', 'CHỨC VỤ', 'ĐƠN VỊ', 'GHI CHÚ']
+          .map((h, i) => wCell(h, { width: colW[i], bold: true, sizePt: 13, fill: 'F3F6EE' })).join('') +
+        `</w:tr>`;
+
+      const dataRows = appState.personnel.map((p, idx) => {
+        const unitCode = (unitMap[p.unitId] && unitMap[p.unitId].code) || '';
+        const vals = [String(idx + 1), p.name, p.rank, p.position, unitCode, p.note || ''];
+        return `<w:tr>` + vals.map((v, i) =>
+          wCell(v, { width: colW[i], sizePt: 13, align: i === 1 || i === 5 ? 'left' : 'center' })
+        ).join('') + `</w:tr>`;
+      }).join('');
+
+      const bodyXml =
+        wPara(`DANH SÁCH QUÂN SỐ ${appState.mainUnitName.toUpperCase()}`, { bold: true, sizePt: 15, align: 'center', spaceAfter: 140 }) +
+        wTableWrap(headerRow + dataRows, totalW);
+
+      const blob = createDocxBlob(bodyXml, { landscape: false });
+      await downloadFile(blob, `Danh_sach_quan_so_${currentDate}.docx`);
+      showToast('Đã xuất Danh sách quân số Word (.DOCX)');
+    }
+
+    async function exportRosterCSV() {
+      const unitMap = Object.fromEntries(appState.units.map(u => [u.id, u]));
+      const lines = ['TT,HỌ VÀ TÊN,CẤP BẬC,CHỨC VỤ,ĐƠN VỊ,GHI CHÚ'];
+      appState.personnel.forEach((p, idx) => {
+        const uCode = (unitMap[p.unitId] && unitMap[p.unitId].code) || '';
+        lines.push([
+          idx + 1,
+          `"${(p.name || '').replace(/"/g, '""')}"`,
+          `"${(p.rank || '').replace(/"/g, '""')}"`,
+          `"${(p.position || '').replace(/"/g, '""')}"`,
+          `"${uCode.replace(/"/g, '""')}"`,
+          `"${(p.note || '').replace(/"/g, '""')}"`
+        ].join(','));
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      await downloadFile(blob, `Danh_sach_quan_so_${currentDate}.csv`);
+      showToast('Đã xuất Danh sách quân số CSV');
+    }
+
+    // =========================================================================
+    // 11. BULK IMPORT (6-COLUMN TEMPLATE + WORD .DOCX + CSV)
+    // =========================================================================
+    function openBulkModal() {
+      document.getElementById('bulkTextarea').value = '';
+      document.getElementById('optReplaceOnImport').checked = false;
+      parsedBulkData = [];
+      parseBulkPreview();
+      openModal('bulkModal');
+    }
+
+    function findOrResolveUnit(unitStr) {
+      const raw = (unitStr || '').trim();
+      const s = raw.toLowerCase().replace(/\s+/g, '');
+      if (!s) return { unitObj: appState.units[0], isNew: false, rawCode: appState.units[0]?.code || '' };
+
+      // Common military aliases for Tiểu đoàn bộ (dBo / db / tdb)
+      const isDbAlias = ['dbo', 'db', 'tdb', 'tiểuđoànbộ', 'tieudoanbo'].includes(s);
+      const found = appState.units.find(u => {
+        const uCode = u.code.toLowerCase().replace(/\s+/g, '');
+        const uName = u.name.toLowerCase().replace(/\s+/g, '');
+        if (uCode === s || uName === s) return true;
+        if (isDbAlias && (uCode === 'db' || uCode === 'dbo' || uName.includes('tiểuđoànbộ'))) return true;
+        return uName.includes(s) && s.length >= 2;
+      });
+
+      if (found) return { unitObj: found, isNew: false, rawCode: found.code };
+      return { unitObj: null, isNew: true, rawCode: raw };
+    }
+
+    function parseBulkPreview() {
+      const raw = document.getElementById('bulkTextarea').value;
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      parsedBulkData = [];
+
+      lines.forEach((line, idx) => {
+        let cols = line.includes('\t') ? line.split('\t')
+                 : line.includes('|')  ? line.split('|')
+                 : line.split(',');
+        cols = cols.map(c => c.trim().replace(/^"|"$/g, ''));
+
+        // Skip header row (TT / STT / HỌ VÀ TÊN)
+        const c0 = (cols[0] || '').toLowerCase();
+        const c1 = (cols[1] || '').toLowerCase();
+        if (idx === 0 && (c0 === 'tt' || c0 === 'stt' || c0.includes('họ') || c1.includes('họ'))) return;
+
+        // Detect 6-column format (col 0 is numeric TT) vs 4-column format
+        let name = '', rank = '', position = '', unitStr = '', note = '';
+        if (/^\d+$/.test(cols[0]) && cols.length >= 4) {
+          name = cols[1] || '';
+          rank = cols[2] || 'B1';
+          position = cols[3] || 'CS';
+          unitStr = cols[4] || '';
+          note = cols[5] || '';
+        } else if (cols.length >= 2) {
+          name = cols[0] || '';
+          rank = cols[1] || 'B1';
+          position = cols[2] || 'CS';
+          unitStr = cols[3] || '';
+          note = cols[4] || '';
+        }
+
+        if (!name) return;
+        const resolved = findOrResolveUnit(unitStr);
+        const cat = classifyPersonnel(rank, position);
+        parsedBulkData.push({
+          name, rank, position, note,
+          unitId: resolved.unitObj ? resolved.unitObj.id : null,
+          unitDisplay: resolved.unitObj ? `${resolved.unitObj.name} (${resolved.unitObj.code})` : `${resolved.rawCode} (tạo mới)`,
+          rawUnitCode: resolved.rawCode,
+          cat
+        });
+      });
+
+      document.getElementById('bulkPreviewCount').textContent = parsedBulkData.length;
+      const tbody = document.getElementById('bulkPreviewBody');
+      if (parsedBulkData.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#9ca3af;padding:18px;">Chọn file Word (.docx) / CSV hoặc dán dữ liệu vào ô trên để xem trước...</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = parsedBulkData.map((item, i) => `
+        <tr>
+          <td style="text-align:center;color:#6b7280;">${i + 1}</td>
+          <td style="font-weight:700;color:#111827;">${escapeHTML(item.name)}</td>
+          <td style="font-weight:900;color:var(--flag-red);">${escapeHTML(item.rank)}</td>
+          <td>${escapeHTML(item.position)}</td>
+          <td>${escapeHTML(item.unitDisplay)}</td>
+          <td style="text-align:center;">${getCategoryBadgeHTML(item.cat)}</td>
+          <td style="color:#4b5563;">${escapeHTML(item.note)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function confirmBulkImport() {
+      if (parsedBulkData.length === 0) {
+        showToast('Chưa có dữ liệu hợp lệ để nhập!', true);
+        return;
+      }
+
+      const replaceOld = document.getElementById('optReplaceOnImport').checked;
+      if (replaceOld) {
+        appState.personnel = [];
+        appState.attendance = {};
+        appState.otherReasons = {};
+      }
+
+      parsedBulkData.forEach(item => {
+        let targetUnitId = item.unitId;
+        if (!targetUnitId) {
+          const check = findOrResolveUnit(item.rawUnitCode);
+          if (check.unitObj) {
+            targetUnitId = check.unitObj.id;
+          } else {
+            const newUnit = { id: generateId('u'), name: item.rawUnitCode, code: item.rawUnitCode };
+            appState.units.push(newUnit);
+            targetUnitId = newUnit.id;
+          }
+        }
+        appState.personnel.push({
+          id: generateId('p'),
+          name: item.name,
+          rank: item.rank,
+          position: item.position,
+          unitId: targetUnitId,
+          note: item.note || ''
+        });
+      });
+
+      saveState();
+      closeModal('bulkModal');
+      renderAll();
+      showToast(`Đã nhập thành công ${parsedBulkData.length} quân nhân!`);
+    }
+
+    async function handleBulkWordUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const buf = await file.arrayBuffer();
+        const rows = await extractRowsFromDocx(buf);
+        if (!rows || rows.length === 0) {
+          showToast('Không tìm thấy bảng danh sách nào trong file Word!', true);
+        } else {
+          document.getElementById('bulkTextarea').value = rows.map(r => r.join('\t')).join('\n');
+          parseBulkPreview();
+          showToast(`Đã đọc ${rows.length} dòng từ file Word (.docx)`);
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('Lỗi đọc file Word: ' + (err.message || 'Vui lòng dùng file .docx chuẩn'), true);
+      }
+      e.target.value = '';
+    }
+
+    function handleBulkCSVUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        document.getElementById('bulkTextarea').value = ev.target.result;
+        parseBulkPreview();
+      };
+      reader.readAsText(file, 'UTF-8');
+      e.target.value = '';
+    }
+
+    async function downloadSampleCSV() {
+      const sample = [
+        'TT,HỌ VÀ TÊN,CẤP BẬC,CHỨC VỤ,ĐƠN VỊ,GHI CHÚ',
+        '1,Trần Văn Hải,H2,atTS,dBo,',
+        '2,Hồ Đình Thắng,H2,atKT,dBo,',
+        '3,Nguyễn Hoàng Đăng Khoa,H2,atTT,dBo,',
+        '4,Tô Văn Tốt,H2,atTS,C1,',
+        '5,Lê Văn Long,H2,KĐT,C1,',
+        '6,Cao Thành Danh,H2,atTS,C2,'
+      ].join('\n');
+      const blob = new Blob(['\uFEFF' + sample], { type: 'text/csv;charset=utf-8;' });
+      await downloadFile(blob, 'Mau_nhap_danh_sach_quan_so.csv');
+      showToast('Đã tải file mẫu CSV 6 cột');
+    }
+
+    async function downloadSampleWord() {
+      const colW = [650, 3200, 1200, 1400, 1300, 1889];
+      const totalW = colW.reduce((a, b) => a + b, 0);
+      const headerRow = `<w:tr><w:trPr><w:tblHeader/></w:trPr>` +
+        ['TT', 'HỌ VÀ TÊN', 'CẤP BẬC', 'CHỨC VỤ', 'ĐƠN VỊ', 'GHI CHÚ']
+          .map((h, i) => wCell(h, { width: colW[i], bold: true, sizePt: 13, fill: 'F3F6EE' })).join('') +
+        `</w:tr>`;
+
+      const sampleRows = [
+        ['1', 'Trần Văn Hải', 'H2', 'atTS', 'dBo', ''],
+        ['2', 'Hồ Đình Thắng', 'H2', 'atKT', 'dBo', ''],
+        ['3', 'Nguyễn Hoàng Đăng Khoa', 'H2', 'atTT', 'dBo', ''],
+        ['4', 'Nguyễn Xuân Cương', 'H2', 'atTT', 'dBo', ''],
+        ['5', 'Tô Văn Tốt', 'H2', 'atTS', 'C1', ''],
+        ['6', 'Lê Văn Long', 'H2', 'KĐT', 'C1', ''],
+        ['7', 'Cao Thành Danh', 'H2', 'atTS', 'C2', '']
+      ];
+
+      const dataRows = sampleRows.map(r =>
+        `<w:tr>` + r.map((v, i) =>
+          wCell(v, { width: colW[i], sizePt: 13, align: i === 1 || i === 5 ? 'left' : 'center' })
+        ).join('') + `</w:tr>`
+      ).join('');
+
+      const bodyXml =
+        wPara('MẪU DANH SÁCH NHẬP QUÂN SỐ ĐƠN VỊ', { bold: true, sizePt: 15, align: 'center', spaceAfter: 140 }) +
+        wTableWrap(headerRow + dataRows, totalW);
+
+      const blob = createDocxBlob(bodyXml, { landscape: false });
+      await downloadFile(blob, 'Mau_nhap_danh_sach_quan_so.docx');
+      showToast('Đã tải file mẫu Word (.DOCX) 6 cột');
+    }
+
+    // =========================================================================
+    // 12. BACKUP / RESTORE & LOGO
+    // =========================================================================
+    async function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      await downloadFile(blob, `Backup_QuanSo_${currentDate}.json`);
+      showToast('Đã xuất file sao lưu JSON');
+    }
+
+    function importBackupJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!Array.isArray(parsed.units) || !Array.isArray(parsed.personnel)) throw new Error();
+          appState = Object.assign(createInitialData(), parsed);
+          if (!appState.otherReasons) appState.otherReasons = {};
+          saveState();
+          renderAll();
+          showToast('Đã khôi phục dữ liệu thành công!');
+        } catch (err) {
+          showToast('File sao lưu JSON không hợp lệ!', true);
+        }
+      };
+      reader.readAsText(file, 'UTF-8');
+      e.target.value = '';
+    }
+
+    function openLogoModal() {
+      renderLogo();
+      openModal('logoModal');
+    }
+
+    function handleLogoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        appState.customLogo = ev.target.result;
+        saveState();
+        renderLogo();
+        showToast('Đã cập nhật logo đơn vị');
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    }
+
+    function resetDefaultLogo() {
+      appState.customLogo = null;
+      saveState();
+      renderLogo();
+      showToast('Đã khôi phục Quân hiệu QĐNDVN mặc định');
+    }
+
+    // =========================================================================
+    // 13. MODALS, TOAST & INIT
+    // =========================================================================
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function showConfirm(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      document.getElementById('confirmOkBtn').onclick = () => {
+        closeModal('confirmModal');
+        onConfirm();
+      };
+      openModal('confirmModal');
+    }
+
+    let toastTimer = null;
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toast');
+      const inner = document.getElementById('toastInner');
+      document.getElementById('toastIcon').textContent = isError ? '⚠️' : '★';
+      document.getElementById('toastText').textContent = msg;
+      inner.className = isError ? 'toast-inner error' : 'toast-inner';
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+    }
+
+    function renderAll() {
+      document.getElementById('mainUnitNameInput').value = appState.mainUnitName;
+      document.getElementById('attendanceDateInput').value = currentDate;
+      renderLogo();
+      populateUnitDropdowns();
+      renderAttendanceList();
+      renderStatsTable();
+      generateReportText(true);
+      renderUnitsList();
+      renderHsqKeywords();
+      renderPersonnelTable();
+    }
+
+    Object.assign(window, {
+      switchTab, openLogoModal, updateMainUnitName, handleDateChange,
+      copyYesterdayAttendance, markAllPresent, renderAttendanceList,
+      setPersonStatus, setPersonOtherReason,
+      exportStatsCSV, exportStatsWord, exportReportWord,
+      generateReportText, copyReportText, updateUnitNote,
+      openPersonModal, openBulkModal, exportRosterWord, exportRosterCSV,
+      exportBackupJSON, importBackupJSON, clearAllPersonnel,
+      openUnitModal, saveUnit, deleteUnit,
+      addHsqKeyword, removeHsqKeyword, renderPersonnelTable,
+      closeModal, savePerson, updateLiveClassification, deletePerson,
+      downloadSampleCSV, downloadSampleWord, handleBulkWordUpload, handleBulkCSVUpload,
+      parseBulkPreview, confirmBulkImport, handleLogoUpload, resetDefaultLogo
+    });
+
+    function initApp() {
+      try {
+        loadState();
+        renderAll();
+        switchTab('attendance');
+      } catch (err) {
+        console.error('Lỗi khởi tạo ứng dụng:', err);
+        showToast('Có lỗi khi khởi tạo dữ liệu ứng dụng', true);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
