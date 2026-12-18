@@ -1,0 +1,164 @@
+name: Build 3 Phiên Bản (Android APK + Windows EXE + macOS DMG)
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Tên phiên bản phát hành (vd: v3.0.0)'
+        required: true
+        default: 'v3.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  prepare-release:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.set_tag.outputs.tag }}
+    steps:
+      - name: Xác định tag phát hành
+        id: set_tag
+        run: |
+          if [ -n "${{ github.event.inputs.release_tag }}" ]; then
+            echo "tag=${{ github.event.inputs.release_tag }}" >> $GITHUB_OUTPUT
+          elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            echo "tag=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
+          else
+            echo "tag=v3.0.0" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Tạo hoặc cập nhật GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.set_tag.outputs.tag }}
+          name: "Quản Lý Quân Số Đơn Vị ${{ steps.set_tag.outputs.tag }}"
+          body: |
+            Bộ cài đặt 3 nền tảng (100% Offline) — Hệ thống Quản lý Quân số Đơn vị (QĐNDVN):
+            - **Android**: `QuanLyQuanSo_Android.apk`
+            - **Windows (PC)**: `QuanLyQuanSo_Setup_Win64.exe` (Cài đặt) và `QuanLyQuanSo_Portable_Win64.exe` (Chạy ngay không cần cài)
+            - **macOS (Apple Silicon & Intel)**: `QuanLyQuanSo_Mac.dmg` và `QuanLyQuanSo_Mac.zip`
+          make_latest: true
+
+  build-windows:
+    needs: prepare-release
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tự động sắp xếp cấu trúc thư mục nếu tải lên phẳng
+        shell: pwsh
+        run: New-Item -ItemType Directory -Force -Path web, electron, assets | Out-Null; if (Test-Path index.html) { Move-Item -Force index.html web/index.html }; if (Test-Path main.js) { Move-Item -Force main.js electron/main.js }; if (Test-Path preload.js) { Move-Item -Force preload.js electron/preload.js }; if (Test-Path icon.png) { Move-Item -Force icon.png assets/icon.png }; if (Test-Path icon.ico) { Move-Item -Force icon.ico assets/icon.ico }
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Cài đặt thư viện
+        shell: pwsh
+        run: npm install
+
+      - name: Đóng gói Windows .exe (Setup + Portable)
+        shell: pwsh
+        run: npx electron-builder --win --x64 --publish never
+
+      - name: Đăng tải bản Windows lên GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.prepare-release.outputs.tag }}
+          fail_on_unmatched_files: true
+          files: |
+            dist_desktop/QuanLyQuanSo_Setup_Win64.exe
+            dist_desktop/QuanLyQuanSo_Portable_Win64.exe
+
+  build-mac:
+    needs: prepare-release
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tự động sắp xếp cấu trúc thư mục nếu tải lên phẳng
+        run: |
+          mkdir -p web electron assets
+          [ -f index.html ] && mv -f index.html web/index.html || true
+          [ -f main.js ] && mv -f main.js electron/main.js || true
+          [ -f preload.js ] && mv -f preload.js electron/preload.js || true
+          [ -f icon.png ] && mv -f icon.png assets/icon.png || true
+          [ -f icon.ico ] && mv -f icon.ico assets/icon.ico || true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Cài đặt thư viện
+        run: npm install
+
+      - name: Đóng gói macOS (.dmg + .zip Universal)
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+        run: npx electron-builder --mac --publish never
+
+      - name: Đăng tải bản macOS lên GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.prepare-release.outputs.tag }}
+          fail_on_unmatched_files: true
+          files: |
+            dist_desktop/QuanLyQuanSo_Mac.dmg
+            dist_desktop/QuanLyQuanSo_Mac.zip
+
+  build-android:
+    needs: prepare-release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tự động sắp xếp cấu trúc thư mục nếu tải lên phẳng
+        run: |
+          mkdir -p web electron assets
+          [ -f index.html ] && mv -f index.html web/index.html || true
+          [ -f icon.png ] && mv -f icon.png assets/icon.png || true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Cài đặt thư viện & Khởi tạo Capacitor Android
+        run: |
+          npm install
+          if [ ! -d "android" ]; then npx cap add android; fi
+          npx cap sync android
+
+      - name: Gắn biểu tượng ứng dụng cho Android
+        run: |
+          if [ -f "assets/icon.png" ]; then
+            for dir in android/app/src/main/res/mipmap-*; do
+              cp -f assets/icon.png "$dir/ic_launcher.png" || true
+              cp -f assets/icon.png "$dir/ic_launcher_round.png" || true
+              cp -f assets/icon.png "$dir/ic_launcher_foreground.png" || true
+            done
+          fi
+
+      - name: Biên dịch Android APK (sử dụng Android SDK cài sẵn)
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          mkdir -p ../dist_android
+          cp app/build/outputs/apk/debug/app-debug.apk ../dist_android/QuanLyQuanSo_Android.apk
+
+      - name: Đăng tải bản Android APK lên GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.prepare-release.outputs.tag }}
+          fail_on_unmatched_files: true
+          files: |
+            dist_android/QuanLyQuanSo_Android.apk
